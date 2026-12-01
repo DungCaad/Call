@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đang chuyển hướng cuộc gọi...</title>
+  <script>
+    window.onload = function() {
+      // Lấy số điện thoại từ tham số ?so= trên đường dẫn
+      const params = new URLSearchParams(window.location.search);
+      const phone = params.get('so');
+
+      if (phone) {
+        // Lọc bỏ ký tự lạ, chỉ giữ lại số và dấu +
+        const cleanPhone = phone.replace(/[^0-9+]/g, '');
+        // Kích hoạt lệnh gọi
+        window.location.href = 'tel:' + cleanPhone;
+        // Hiển thị nút dự phòng trên màn hình
+        document.getElementById('call-link').href = 'tel:' + cleanPhone;
+        document.getElementById('phone-text').innerText = cleanPhone;
+      }
+    };
+  </script>
+</head>
+<body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
+  <p>Đang mở ứng dụng gọi điện tới số <strong id="phone-text">...</strong></p>
+  <a id="call-link" href="#" style="display: inline-block; padding: 12px 24px; background: #28a745; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
+    Bấm vào đây nếu máy không tự gọi
+  </a>
+</body>
+</html>
