@@ -3,33 +3,161 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Danh sách nhắc nhở sinh viên</title>
+  <title>Gọi Nhắc Nhở Sinh Viên</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; color: #333; }
-    .container { max-width: 600px; margin: 0 auto; }
-    h2 { text-align: center; color: #1a73e8; margin-bottom: 16px; }
-    #search { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; margin-bottom: 16px; }
-    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .info { flex: 1; }
-    .name { font-size: 17px; font-weight: bold; color: #111; margin-bottom: 4px; }
-    .meta { font-size: 13px; color: #666; margin-bottom: 6px; }
-    .note { font-size: 14px; color: #d93025; font-weight: 500; background: #fce8e6; display: inline-block; padding: 4px 8px; border-radius: 4px; }
-    .btn-call { background: #28a745; color: #fff; text-decoration: none; padding: 12px 16px; border-radius: 8px; font-weight: bold; font-size: 15px; white-space: nowrap; text-align: center; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 16px;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .header {
+      width: 100%;
+      max-width: 520px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    h2 { color: #1a73e8; margin: 8px 0 12px; font-size: 20px; }
+    #search {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+    #search:focus { border-color: #1a73e8; }
+    .counter {
+      margin: 12px 0 8px;
+      font-weight: 600;
+      color: #555;
+      font-size: 15px;
+    }
+    .viewer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 520px;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .nav-btn {
+      background: #fff;
+      border: 1px solid #d0d7de;
+      color: #1a73e8;
+      width: 46px;
+      height: 120px;
+      border-radius: 12px;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .nav-btn:active { background: #e8f0fe; transform: scale(0.97); }
+    .nav-btn:disabled { color: #ccc; border-color: #eee; cursor: not-allowed; background: #fafafa; }
+    .card {
+      flex: 1;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      text-align: center;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .msv {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .name {
+      font-size: 24px;
+      font-weight: 800;
+      color: #111;
+      margin: 6px 0;
+    }
+    .phone {
+      font-size: 20px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+    .note-box {
+      background: #fce8e6;
+      color: #c5221f;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .extra-note {
+      font-size: 13px;
+      color: #666;
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+    .btn-call {
+      display: block;
+      width: 100%;
+      background: #28a745;
+      color: #fff;
+      text-decoration: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(40,167,69,0.3);
+    }
     .btn-call:active { background: #218838; }
-    .status { text-align: center; color: #666; padding: 20px; }
+    .status { text-align: center; padding: 40px 20px; color: #666; }
   </style>
 </head>
 <body>
-  <div class="container">
+
+  <div class="header">
     <h2>Danh Sách Nhắc Nhở Sinh Viên</h2>
-    <input type="text" id="search" placeholder="Tìm theo tên, mã SV hoặc SĐT..." onkeyup="filterList()">
-    <div id="list" class="status">Đang tải dữ liệu từ Google Sheets...</div>
+    <input type="text" id="search" placeholder="Tìm nhanh tên, mã SV hoặc SĐT..." oninput="filterList()">
+    <div class="counter" id="counter">Đang tải dữ liệu...</div>
   </div>
+
+  <div class="viewer" id="viewer" style="display: none;">
+    <button class="nav-btn" id="prevBtn" onclick="prevStudent()" title="Sinh viên trước">◀</button>
+    
+    <div class="card" id="card"></div>
+    
+    <button class="nav-btn" id="nextBtn" onclick="nextStudent()" title="Sinh viên tiếp theo">▶</button>
+  </div>
+
+  <div id="status" class="status">Đang kết nối Google Sheets...</div>
 
   <script>
     const SHEET_ID = '1NP9aDNpfHiS0VAP-4Sx-wHALFv87wb5gjJ8g2G8hrNg';
     const URL = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:json`;
-    let students = [];
+    
+    let allStudents = [];
+    let filteredStudents = [];
+    let currentIndex = 0;
 
     async function loadData() {
       try {
@@ -38,55 +166,99 @@
         const json = JSON.parse(text.substring(47).slice(0, -2));
         const rows = json.table.rows;
 
-        students = rows.map(r => {
+        allStudents = rows.map(r => {
           const c = r.c;
-          // Dựa theo cấu trúc bảng của bạn:
-          // Cột B (index 1): Mã SV | Cột C (2): Họ lót | Cột D (3): Tên | Cột E (4): SĐT | Cột L (11): Nội dung nhắc nhở
           const msv = c[1]?.v || '';
           const ho = c[2]?.v || '';
           const ten = c[3]?.v || '';
           let sdt = c[4]?.f || c[4]?.v || '';
           sdt = String(sdt).trim();
           if (sdt && !sdt.startsWith('0')) sdt = '0' + sdt;
-          const nhacNho = c[11]?.v || 'Chưa có ghi chú';
+          const nhacNho = c[11]?.v || 'Không có';
+          const ghiChu = c[12]?.v || '';
 
-          return { msv, fullName: `${ho} ${ten}`.trim(), sdt, nhacNho };
-        }).filter(s => s.msv && s.sdt); // Chỉ lấy dòng có đủ Mã SV và SĐT
+          return {
+            msv: String(msv).trim(),
+            fullName: `${ho} ${ten}`.trim(),
+            sdt,
+            nhacNho,
+            ghiChu
+          };
+        }).filter(s => s.msv && s.sdt);
 
-        renderList(students);
+        filteredStudents = [...allStudents];
+        document.getElementById('status').style.display = 'none';
+        document.getElementById('viewer').style.display = 'flex';
+        renderCurrent();
       } catch (err) {
-        document.getElementById('list').innerHTML = 'Không tải được dữ liệu. Hãy kiểm tra lại quyền chia sẻ của Google Sheets.';
+        document.getElementById('status').innerText = 'Lỗi tải dữ liệu. Hãy đảm bảo Google Sheets đã bật chia sẻ công khai.';
       }
     }
 
-    function renderList(data) {
-      const listEl = document.getElementById('list');
-      if (data.length === 0) {
-        listEl.innerHTML = 'Không tìm thấy sinh viên phù hợp.';
+    function renderCurrent() {
+      const total = filteredStudents.length;
+      const counterEl = document.getElementById('counter');
+      const cardEl = document.getElementById('card');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      if (total === 0) {
+        counterEl.innerText = 'Không tìm thấy sinh viên nào';
+        cardEl.innerHTML = '<div style="margin: auto; color: #777;">Không có dữ liệu phù hợp</div>';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
         return;
       }
-      listEl.className = '';
-      listEl.innerHTML = data.map(s => `
-        <div class="card">
-          <div class="info">
-            <div class="name">${s.fullName}</div>
-            <div class="meta">MSV: ${s.msv} • SĐT: ${s.sdt}</div>
-            <div class="note">Cần nhắc: ${s.nhacNho}</div>
-          </div>
-          <a href="tel:${s.sdt}" class="btn-call">Gọi ngay</a>
+
+      const s = filteredStudents[currentIndex];
+      counterEl.innerText = `Sinh viên ${currentIndex + 1} / ${total}`;
+
+      cardEl.innerHTML = `
+        <div>
+          <div class="msv">MSV: ${s.msv}</div>
+          <div class="name">${s.fullName}</div>
+          <div class="phone">📞 ${s.sdt}</div>
+          <div class="note-box">Cần nhắc: ${s.nhacNho}</div>
+          ${s.ghiChu ? `<div class="extra-note">Ghi chú: ${s.ghiChu}</div>` : ''}
         </div>
-      `).join('');
+        <a href="tel:${s.sdt}" class="btn-call">Gọi ngay</a>
+      `;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === total - 1;
+    }
+
+    function prevStudent() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCurrent();
+      }
+    }
+
+    function nextStudent() {
+      if (currentIndex < filteredStudents.length - 1) {
+        currentIndex++;
+        renderCurrent();
+      }
     }
 
     function filterList() {
-      const q = document.getElementById('search').value.toLowerCase();
-      const filtered = students.filter(s =>
+      const q = document.getElementById('search').value.toLowerCase().trim();
+      filteredStudents = allStudents.filter(s =>
         s.fullName.toLowerCase().includes(q) ||
         s.msv.toLowerCase().includes(q) ||
         s.sdt.includes(q)
       );
-      renderList(filtered);
+      currentIndex = 0;
+      renderCurrent();
     }
+
+    // Hỗ trợ bấm phím mũi tên Trái / Phải trên bàn phím máy tính
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.id === 'search') return;
+      if (e.key === 'ArrowLeft') prevStudent();
+      if (e.key === 'ArrowRight') nextStudent();
+    });
 
     loadData();
   </script>
