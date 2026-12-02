@@ -3,29 +3,92 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đang chuyển hướng cuộc gọi...</title>
-  <script>
-    window.onload = function() {
-      // Lấy số điện thoại từ tham số ?so= trên đường dẫn
-      const params = new URLSearchParams(window.location.search);
-      const phone = params.get('so');
-
-      if (phone) {
-        // Lọc bỏ ký tự lạ, chỉ giữ lại số và dấu +
-        const cleanPhone = phone.replace(/[^0-9+]/g, '');
-        // Kích hoạt lệnh gọi
-        window.location.href = 'tel:' + cleanPhone;
-        // Hiển thị nút dự phòng trên màn hình
-        document.getElementById('call-link').href = 'tel:' + cleanPhone;
-        document.getElementById('phone-text').innerText = cleanPhone;
-      }
-    };
-  </script>
+  <title>Danh sách nhắc nhở sinh viên</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; }
+    h2 { text-align: center; color: #1a73e8; margin-bottom: 16px; }
+    #search { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .info { flex: 1; }
+    .name { font-size: 17px; font-weight: bold; color: #111; margin-bottom: 4px; }
+    .meta { font-size: 13px; color: #666; margin-bottom: 6px; }
+    .note { font-size: 14px; color: #d93025; font-weight: 500; background: #fce8e6; display: inline-block; padding: 4px 8px; border-radius: 4px; }
+    .btn-call { background: #28a745; color: #fff; text-decoration: none; padding: 12px 16px; border-radius: 8px; font-weight: bold; font-size: 15px; white-space: nowrap; text-align: center; }
+    .btn-call:active { background: #218838; }
+    .status { text-align: center; color: #666; padding: 20px; }
+  </style>
 </head>
-<body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
-  <p>Đang mở ứng dụng gọi điện tới số <strong id="phone-text">...</strong></p>
-  <a id="call-link" href="#" style="display: inline-block; padding: 12px 24px; background: #28a745; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">
-    Bấm vào đây nếu máy không tự gọi
-  </a>
+<body>
+  <div class="container">
+    <h2>Danh Sách Nhắc Nhở Sinh Viên</h2>
+    <input type="text" id="search" placeholder="Tìm theo tên, mã SV hoặc SĐT..." onkeyup="filterList()">
+    <div id="list" class="status">Đang tải dữ liệu từ Google Sheets...</div>
+  </div>
+
+  <script>
+    const SHEET_ID = '1NP9aDNpfHiS0VAP-4Sx-wHALFv87wb5gjJ8g2G8hrNg';
+    const URL = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:json`;
+    let students = [];
+
+    async function loadData() {
+      try {
+        const res = await fetch(URL);
+        const text = await res.text();
+        const json = JSON.parse(text.substring(47).slice(0, -2));
+        const rows = json.table.rows;
+
+        students = rows.map(r => {
+          const c = r.c;
+          // Dựa theo cấu trúc bảng của bạn:
+          // Cột B (index 1): Mã SV | Cột C (2): Họ lót | Cột D (3): Tên | Cột E (4): SĐT | Cột L (11): Nội dung nhắc nhở
+          const msv = c[1]?.v || '';
+          const ho = c[2]?.v || '';
+          const ten = c[3]?.v || '';
+          let sdt = c[4]?.f || c[4]?.v || '';
+          sdt = String(sdt).trim();
+          if (sdt && !sdt.startsWith('0')) sdt = '0' + sdt;
+          const nhacNho = c[11]?.v || 'Chưa có ghi chú';
+
+          return { msv, fullName: `${ho} ${ten}`.trim(), sdt, nhacNho };
+        }).filter(s => s.msv && s.sdt); // Chỉ lấy dòng có đủ Mã SV và SĐT
+
+        renderList(students);
+      } catch (err) {
+        document.getElementById('list').innerHTML = 'Không tải được dữ liệu. Hãy kiểm tra lại quyền chia sẻ của Google Sheets.';
+      }
+    }
+
+    function renderList(data) {
+      const listEl = document.getElementById('list');
+      if (data.length === 0) {
+        listEl.innerHTML = 'Không tìm thấy sinh viên phù hợp.';
+        return;
+      }
+      listEl.className = '';
+      listEl.innerHTML = data.map(s => `
+        <div class="card">
+          <div class="info">
+            <div class="name">${s.fullName}</div>
+            <div class="meta">MSV: ${s.msv} • SĐT: ${s.sdt}</div>
+            <div class="note">Cần nhắc: ${s.nhacNho}</div>
+          </div>
+          <a href="tel:${s.sdt}" class="btn-call">Gọi ngay</a>
+        </div>
+      `).join('');
+    }
+
+    function filterList() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const filtered = students.filter(s =>
+        s.fullName.toLowerCase().includes(q) ||
+        s.msv.toLowerCase().includes(q) ||
+        s.sdt.includes(q)
+      );
+      renderList(filtered);
+    }
+
+    loadData();
+  </script>
 </body>
 </html>
