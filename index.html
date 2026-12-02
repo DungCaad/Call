@@ -177,12 +177,6 @@
         document.getElementById('counter').innerText = '';
         document.getElementById('status').innerText = 'Lỗi: ' + err.message + '. Hãy kiểm tra tên file CSV trên GitHub.';
       }
-      const urlParams = new URLSearchParams(window.location.search);
-      const directPhone = urlParams.get('so');
-      if (directPhone) {
-        const cleanPhone = directPhone.replace(/[^0-9+]/g, '');
-        window.location.href = 'tel:' + cleanPhone;
-      }
     }
 
     function setMode(mode) {
