@@ -183,4 +183,81 @@
         return (
           s.fullName.toLowerCase().includes(q) ||
           s.msv.toLowerCase().includes(q) ||
+                    s.sdt.includes(q)
+        );
+      });
+      currentIndex = 0;
+      renderCurrent();
+    }
+
+    function renderCurrent() {
+      const total = filteredStudents.length;
+      const counterEl = document.getElementById('counter');
+      const cardEl = document.getElementById('card');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      if (total === 0) {
+        counterEl.innerText = 'Không có sinh viên nào trong mục này';
+        cardEl.className = 'card';
+        cardEl.innerHTML = '<div style="margin: auto; color: #777;">Danh sách trống</div>';
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const s = filteredStudents[currentIndex];
+      const isCalled = !!localCalled[s.msv];
+      counterEl.innerText = `Sinh viên ${currentIndex + 1} / ${total}`;
+      cardEl.className = isCalled ? 'card called' : 'card';
+
+      cardEl.innerHTML = `
+        <div>
+          <div class="msv">MSV: ${s.msv}</div>
+          <div class="name">${s.fullName}</div>
+          <div class="phone">📞 ${s.sdt}</div>
+          <div class="note-box">Cần nhắc: ${s.nhacNho}</div>
+          ${s.ghiChu ? `<div class="extra-note">Ghi chú: ${s.ghiChu}</div>` : ''}
+        </div>
+        <div class="actions">
+          <a href="tel:${s.sdt}" class="btn-call" onclick="markCalled('${s.msv}', true)">Gọi ngay</a>
+          <button class="btn-check" onclick="toggleCalled('${s.msv}')">
+            ${isCalled ? '✓ Đã gọi (Bấm để bỏ đánh dấu)' : 'Đánh dấu đã gọi'}
+          </button>
+        </div>
+      `;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === total - 1;
+    }
+
+    function markCalled(msv, status) {
+      localCalled[msv] = status;
+      localStorage.setItem('called_sv_v2', JSON.stringify(localCalled));
+      renderCurrent();
+    }
+
+    function toggleCalled(msv) {
+      markCalled(msv, !localCalled[msv]);
+    }
+
+    function prevStudent() {
+      if (currentIndex > 0) { currentIndex--; renderCurrent(); }
+    }
+
+    function nextStudent() {
+      if (currentIndex < filteredStudents.length - 1) { currentIndex++; renderCurrent(); }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.id === 'search') return;
+      if (e.key === 'ArrowLeft') prevStudent();
+      if (e.key === 'ArrowRight') nextStudent();
+    });
+
+    init();
+  </script>
+</body>
+</html>
+
          
