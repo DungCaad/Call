@@ -138,6 +138,12 @@
     }
 
     async function init() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const directPhone = urlParams.get('so');
+      if (directPhone) {
+        const cleanPhone = directPhone.replace(/[^0-9+]/g, '');
+        window.location.href = 'tel:' + cleanPhone;
+      }
       try {
         const res = await fetch(CSV_FILE + '?v=' + Date.now());
         if (!res.ok) throw new Error('Không tìm thấy file ' + CSV_FILE);
