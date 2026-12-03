@@ -4,3 +4,6 @@ Thumbs.db
 db.sqlite3
 __pycache__/
 *.py[cod]
+.dev.vars*
+users.csv
+*service-account*.json
