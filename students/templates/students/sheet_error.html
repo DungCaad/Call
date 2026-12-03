@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lỗi Google Sheets</title></head>
+<body style="font-family:system-ui,sans-serif;background:#f0f2f5;margin:0;padding:24px;color:#222">
+  <main style="max-width:520px;margin:10vh auto;background:white;padding:24px;border-radius:14px">
+    <h1 style="color:#b3261e">Không tải được danh sách</h1>
+    <p>{{ error_message }}</p>
+    <p>Kiểm tra tài khoản Google có quyền xem sheet, sau đó tải lại trang.</p>
+    <a href="/">Thử lại</a> · <a href="{% url 'logout' %}">Đăng nhập lại</a>
+  </main>
+</body>
+</html>
