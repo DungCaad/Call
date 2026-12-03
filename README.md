@@ -1,34 +1,31 @@
 # Gọi nhắc nhở sinh viên
 
-Ứng dụng Django đọc danh sách trực tiếp từ tab Google Sheets đã cấu hình. Trước khi mở giao diện gọi điện, người dùng phải xác nhận CAPTCHA rồi đăng nhập Google. Trạng thái gọi và ghi chú cuộc gọi được lưu trong SQLite; dữ liệu sinh viên và nhắc nhở được đồng bộ từ sheet mỗi khi mở trang.
+Ứng dụng chạy bằng HTML, CSS và JavaScript thuần. GitHub Pages host giao diện; một Cloudflare Worker nhỏ xác minh reCAPTCHA ở phía máy chủ. Google Sheets được đọc trực tiếp trong trình duyệt sau khi người dùng đăng nhập Google và cấp quyền chỉ xem.
 
-## Cấu hình Google và CAPTCHA
+## Cấu hình Google Sheets và đăng nhập Google
 
-1. Trong Google Cloud Console, bật Google Sheets API và tạo OAuth Client ID kiểu Web application.
-2. Thêm redirect URI `http://127.0.0.1:8000/accounts/google/login/callback/` khi chạy thử. Khi triển khai, thêm `https://TEN-MIEN/accounts/google/login/callback/`.
-3. Cấu hình màn hình đồng ý OAuth và thêm tài khoản đăng nhập vào danh sách test users nếu ứng dụng còn ở chế độ Testing. Ứng dụng xin quyền `spreadsheets.readonly`; không cần công khai sheet. Tài khoản Google đăng nhập cần có quyền xem sheet.
-4. Tạo reCAPTCHA v2 Checkbox key cho đúng hostname (localhost khi chạy thử và tên miền khi triển khai).
-5. Sao chép `.env.example` thành `.env` và điền OAuth client ID/secret cùng hai khóa reCAPTCHA. Không commit `.env`.
-6. `GOOGLE_ALLOWED_EMAILS` có thể giới hạn quyền vào app theo danh sách email, phân tách bằng dấu phẩy. Để trống thì cho phép tài khoản Google bất kỳ có quyền xem sheet.
+1. Trong Google Cloud Console, bật Google Sheets API và tạo OAuth Client ID loại Web application.
+2. Thêm JavaScript origin `https://dungcaad.github.io` (hoặc origin của domain GitHub Pages/custom domain).
+3. Cấu hình consent screen. Khi ứng dụng ở trạng thái Testing, thêm các tài khoản đăng nhập vào danh sách test users.
+4. Điền Client ID vào `CONFIG.googleClientId` trong `index.html`. Client ID là giá trị công khai; không đặt client secret trong file web.
+5. Tài khoản Google đăng nhập cần có quyền xem sheet. Ứng dụng xin scope `spreadsheets.readonly` và đọc tab có `gid=0`. Scope này là quyền xem các Google Sheets của tài khoản; mã ứng dụng chỉ gọi API cho Sheet ID đã cấu hình. Google phân loại scope này là nhạy cảm, nên app công khai có thể cần được Google xác minh.
 
-## Chạy lần đầu
+## Cấu hình CAPTCHA
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
-```
+1. Tạo reCAPTCHA v2 Checkbox key và cho phép hostname GitHub Pages của bạn.
+2. Tạo Cloudflare Worker bằng nội dung trong `captcha-worker.js`.
+3. Trong phần Variables/Secrets của Worker, đặt:
+   - `ALLOWED_ORIGIN`: ví dụ `https://dungcaad.github.io`.
+   - `ALLOWED_HOSTNAME`: ví dụ `dungcaad.github.io`.
+   - `RECAPTCHA_SECRET`: secret key của reCAPTCHA (đặt dưới dạng secret, không ghi vào mã nguồn).
+4. Điền site key vào `CONFIG.recaptchaSiteKey` và URL Worker vào `CONFIG.captchaVerifyUrl` trong `index.html`.
 
-Mở http://127.0.0.1:8000. Sau khi CAPTCHA được xác nhận, đăng nhập bằng Google và chấp thuận quyền xem sheet.
+Worker chỉ chấp nhận request từ origin đã cấu hình và gửi CAPTCHA token lên Google để xác minh. Không dùng checkbox chỉ chạy ở trình duyệt để bảo vệ luồng đăng nhập.
 
-## Mở từ điện thoại trong cùng mạng Wi-Fi
+## Đưa giao diện lên GitHub Pages
 
-Thêm IP nội bộ máy tính vào `DJANGO_ALLOWED_HOSTS`, ví dụ `localhost,127.0.0.1,192.168.1.10`, đăng ký redirect URI tương ứng trong Google Cloud (nên dùng HTTPS khi triển khai), rồi chạy:
+Trong repository, mở **Settings → Pages**, chọn **Deploy from a branch**, chọn nhánh `main` và thư mục `/ (root)`, rồi lưu. Trang sẽ xuất hiện tại `https://dungcaad.github.io/Call/` sau khi GitHub hoàn tất build.
 
-```powershell
-python manage.py runserver 0.0.0.0:8000
-```
+## Lưu trạng thái gọi
 
-SQLite nằm ở `db.sqlite3` và không được đưa lên Git. Sao lưu file này để giữ trạng thái gọi và ghi chú.
+Trạng thái đã gọi và ghi chú được lưu trong `localStorage` của trình duyệt hiện tại, không đồng bộ giữa các thiết bị. Danh sách sinh viên luôn được tải từ Google Sheet khi đăng nhập.

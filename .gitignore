@@ -1,7 +1,6 @@
+.DS_Store
+Thumbs.db
+.env
+db.sqlite3
 __pycache__/
 *.py[cod]
-db.sqlite3
-.venv/
-venv/
-.env
-staticfiles/

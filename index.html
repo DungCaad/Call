@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f2f5">
+  <title>Gọi nhắc nhở sinh viên</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100%; margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #222; }
+    body { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+    button, input, textarea { font: inherit; }
+    .login { width: min(100% - 32px, 430px); margin: auto; padding: 28px 24px; text-align: center; border-radius: 16px; background: #fff; box-shadow: 0 8px 28px #00000014; }
+    .login h1 { margin: 0 0 8px; color: #1a73e8; font-size: 22px; }
+    .login p { line-height: 1.5; color: #5f6368; }
+    .captcha { display: flex; justify-content: center; min-height: 78px; margin: 14px 0; }
+    .login button, .btn-call { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #1a73e8; color: #fff; font-weight: 700; cursor: pointer; }
+    .login button:disabled { background: #aab6c6; cursor: not-allowed; }
+    .error { min-height: 22px; margin-top: 12px; color: #b3261e; font-size: 14px; }
+    .account-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 5px; color: #555; font-size: 12px; }
+    .link-button { border: 0; background: transparent; color: #1a73e8; font-weight: 700; cursor: pointer; }
+    .header { width: 100%; max-width: 520px; padding: 1.5dvh 3vw .5dvh; text-align: center; flex-shrink: 0; }
+    h2 { margin: 0 0 1dvh; color: #1a73e8; font-size: 19px; }
+    #search { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; outline: none; background: #fff; font-size: 16px; user-select: text; }
+    #search:focus { border-color: #1a73e8; }
+    .filter-bar { display: flex; justify-content: center; gap: 6px; margin-top: 1dvh; }
+    .filter-btn { padding: 5px 12px; border: 1px solid #d0d7de; border-radius: 20px; background: #fff; color: #555; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .filter-btn.active { border-color: #1a73e8; background: #1a73e8; color: #fff; }
+    .counter { margin: 1dvh 0 .5dvh; color: #555; font-size: 14px; font-weight: 600; }
+    .viewer { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 520px; min-height: 0; padding: .5dvh 2.5vw 2dvh; gap: 2vw; }
+    .viewer[hidden], .login[hidden] { display: none; }
+    .nav-btn { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 11vw; max-width: 46px; height: 48dvh; border: 1px solid #d0d7de; border-radius: 12px; background: #fff; color: #1a73e8; box-shadow: 0 2px 6px #00000010; font-size: 20px; font-weight: 700; cursor: pointer; }
+    .nav-btn:active { transform: scale(.97); background: #e8f0fe; }
+    .nav-btn:disabled { border-color: #eee; background: #fafafa; color: #ccc; cursor: not-allowed; }
+    .card { display: flex; flex: 1; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; padding: 2dvh 3.5vw; border: 2px solid transparent; border-radius: 16px; background: #fff; box-shadow: 0 4px 12px #00000014; text-align: center; }
+    .card.called { border-color: #28a745; background: #f6fff8; }
+    .msv { display: inline-block; margin-bottom: .5dvh; padding: 3px 10px; border-radius: 20px; background: #e8f0fe; color: #1a73e8; font-size: 13px; font-weight: 700; }
+    .name { margin: .5dvh 0; color: #111; font-size: 20px; font-weight: 800; }
+    .phone { margin-bottom: 1dvh; color: #444; font-size: 17px; font-weight: 600; }
+    .note-box { margin-bottom: 1dvh; padding: 8px 10px; border-radius: 8px; background: #fce8e6; color: #c5221f; font-size: 14px; font-weight: 600; }
+    .extra-note { margin-bottom: 1dvh; padding: 5px 8px; border-radius: 6px; background: #fff8e1; color: #555; font-size: 13px; }
+    .edit-note-group { margin-bottom: 1dvh; text-align: left; }
+    .edit-note-label { display: flex; justify-content: space-between; margin-bottom: 3px; color: #555; font-size: 12px; font-weight: 600; }
+    .save-badge { color: #28a745; opacity: 0; transition: opacity .3s; }
+    .note-input { width: 100%; height: 12dvh; resize: none; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; outline: none; background: #fffdf5; font-size: 16px; user-select: text; }
+    .note-input:focus { border-color: #1a73e8; background: #fff; }
+    .actions { display: flex; flex-shrink: 0; flex-direction: column; gap: 1dvh; }
+    .btn-call { display: block; padding: 1.6dvh; background: #28a745; box-shadow: 0 3px 8px #28a74540; font-size: 17px; text-decoration: none; }
+    .btn-check { padding: 1.1dvh; border: 0; border-radius: 8px; background: #f1f3f4; color: #444; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .card.called .btn-check { background: #d4edda; color: #155724; }
+    .status { padding: 40px 20px; color: #777; text-align: center; }
+    .status.error { color: #b3261e; }
+    @media (max-height: 620px) { .header { padding-top: 1dvh; } .nav-btn { height: 42dvh; } .note-input { height: 10dvh; } }
+  </style>
+</head>
+<body>
+  <section class="login" id="loginPanel">
+    <h1>Đăng nhập để gọi điện</h1>
+    <p>Đăng nhập Google có quyền xem bảng tính để tải danh sách sinh viên.</p>
+    <div id="captchaWidget" class="captcha"></div>
+    <button id="loginButton" type="button" disabled>Đăng nhập bằng Google</button>
+    <div class="error" id="loginError" role="alert"></div>
+  </section>
+  <header class="header" id="appHeader" hidden>
+    <div class="account-bar"><span id="accountEmail"></span><button class="link-button" id="logoutButton" type="button">Đăng xuất</button></div>
+    <h2>Danh sách nhắc nhở sinh viên</h2>
+    <input type="search" id="search" placeholder="Tìm nhanh tên, mã SV hoặc SĐT..." autocomplete="off">
+    <div class="filter-bar" role="group" aria-label="Lọc danh sách">
+      <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+      <button class="filter-btn" type="button" data-filter="uncalled" aria-pressed="false">Chưa gọi</button>
+      <button class="filter-btn" type="button" data-filter="called" aria-pressed="false">Đã gọi</button>
+    </div>
+    <div class="counter" id="counter"></div>
+  </header>
+  <main class="viewer" id="viewer" hidden>
+    <button class="nav-btn" id="prevBtn" type="button" title="Sinh viên trước" aria-label="Sinh viên trước">◀</button>
+    <article class="card" id="card" aria-live="polite"></article>
+    <button class="nav-btn" id="nextBtn" type="button" title="Sinh viên tiếp theo" aria-label="Sinh viên tiếp theo">▶</button>
+  </main>
+  <div class="status" id="status" hidden></div>
+
+  <script>
+    // Client ID và reCAPTCHA site key là giá trị công khai dành cho ứng dụng web.
+    const CONFIG = {
+      googleClientId: 'YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com',
+      spreadsheetId: '1zYOz63kYQAfIu14nYrpruMnyu4D_-7R_NLHCXo1pgMU',
+      sheetGid: 0,
+      // CAPTCHA cần được xác minh phía máy chủ. Điền URL endpoint nếu có.
+      captchaVerifyUrl: '',
+      recaptchaSiteKey: ''
+    };
+
+    const SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+    const localCalled = readStorage('called_sv_v2');
+    const localNotes = readStorage('notes_sv_v2');
+    let accessToken = '';
+    let allStudents = [];
+    let filteredStudents = [];
+    let currentIndex = 0;
+    let filterMode = 'all';
+    let saveTimer;
+    let tokenClient;
+    let recaptchaWidgetId = null;
+    let captchaApproved = false;
+
+    function readStorage(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '{}'); }
+      catch { return {}; }
+    }
+    function writeStorage() {
+      localStorage.setItem('called_sv_v2', JSON.stringify(localCalled));
+      localStorage.setItem('notes_sv_v2', JSON.stringify(localNotes));
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function showLoginError(message) {
+      document.getElementById('loginError').textContent = message;
+      document.getElementById('loginButton').disabled = !captchaApproved;
+    }
+    function setStatus(message, isError = false) {
+      const status = document.getElementById('status');
+      status.textContent = message;
+      status.className = isError ? 'status error' : 'status';
+      status.hidden = !message;
+    }
+    async function onCaptchaSolved(captchaToken) {
+      const button = document.getElementById('loginButton');
+      captchaApproved = false;
+      button.disabled = true;
+      document.getElementById('loginError').textContent = 'Đang xác minh CAPTCHA...';
+      try {
+        if (!CONFIG.captchaVerifyUrl) throw new Error('Điền URL xác minh CAPTCHA vào CONFIG trong index.html.');
+        const response = await fetch(CONFIG.captchaVerifyUrl, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          credentials: 'omit',
+          body: JSON.stringify({token: captchaToken})
+        });
+        if (!response.ok) throw new Error('CAPTCHA chưa được xác minh.');
+        const result = await response.json();
+        if (!result.success) throw new Error('CAPTCHA không hợp lệ.');
+        captchaApproved = true;
+        document.getElementById('loginError').textContent = 'Đã xác minh CAPTCHA. Bấm để tiếp tục bằng Google.';
+        button.disabled = false;
+      } catch (error) {
+        showLoginError(error.message);
+        if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
+      }
+    }
+    function onCaptchaExpired() {
+      captchaApproved = false;
+      document.getElementById('loginButton').disabled = true;
+      document.getElementById('loginError').textContent = 'CAPTCHA hết hạn. Vui lòng xác nhận lại.';
+    }
+    function beginGoogleLogin() {
+      const button = document.getElementById('loginButton');
+      if (!captchaApproved) {
+        showLoginError('Vui lòng xác nhận CAPTCHA trước.');
+        return;
+      }
+      button.disabled = true;
+      document.getElementById('loginError').textContent = '';
+      try {
+        if (!CONFIG.googleClientId || CONFIG.googleClientId.startsWith('YOUR_')) throw new Error('Điền OAuth Client ID vào CONFIG trong index.html trước.');
+        if (!window.google?.accounts?.oauth2) throw new Error('Google Identity Services chưa tải được. Kiểm tra kết nối mạng rồi thử lại.');
+        tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: CONFIG.googleClientId,
+          scope: `openid email profile ${SHEETS_SCOPE}`,
+          callback: handleTokenResponse
+        });
+        tokenClient.requestAccessToken();
+      } catch (error) {
+        showLoginError(error.message);
+      }
+    }
+    async function handleTokenResponse(response) {
+      if (response.error || !response.access_token) {
+        showLoginError(response.error_description || 'Đăng nhập Google không thành công.');
+        return;
+      }
+      accessToken = response.access_token;
+      try {
+        setStatus('Đang đọc dữ liệu Google Sheets...');
+        const profileResponse = await googleFetch('https://www.googleapis.com/oauth2/v3/userinfo');
+        const profile = await profileResponse.json();
+        const rows = await fetchSheetRows();
+        allStudents = mapStudents(rows);
+        document.getElementById('accountEmail').textContent = profile.email || 'Đã đăng nhập Google';
+        document.getElementById('loginPanel').hidden = true;
+        document.getElementById('appHeader').hidden = false;
+        document.getElementById('viewer').hidden = false;
+        setStatus('');
+        applyFilters();
+      } catch (error) {
+        accessToken = '';
+        setStatus(error.message, true);
+        document.getElementById('loginPanel').hidden = false;
+        onCaptchaExpired();
+        if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
+      }
+    }
+    async function googleFetch(url) {
+      const response = await fetch(url, {headers: {Authorization: `Bearer ${accessToken}`}});
+      if (response.status === 401) throw new Error('Phiên Google đã hết hạn. Hãy đăng nhập lại.');
+      if (response.status === 403) throw new Error('Tài khoản này chưa có quyền xem sheet hoặc chưa cấp quyền Google Sheets.');
+      if (!response.ok) throw new Error(`Google API báo lỗi (${response.status}).`);
+      return response;
+    }
+    async function fetchSheetRows() {
+      const api = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(CONFIG.spreadsheetId)}`;
+      const metadataResponse = await googleFetch(`${api}?fields=sheets.properties(sheetId,title)`);
+      const metadata = await metadataResponse.json();
+      const sheet = (metadata.sheets || []).map(item => item.properties).find(item => item.sheetId === Number(CONFIG.sheetGid));
+      if (!sheet) throw new Error(`Không tìm thấy tab gid=${CONFIG.sheetGid} trong bảng tính.`);
+      const range = `'${sheet.title.replace(/'/g, "''")}'!A:O`;
+      const valuesResponse = await googleFetch(`${api}/values/${encodeURIComponent(range)}`);
+      const data = await valuesResponse.json();
+      if (!data.values?.length) throw new Error('Tab Google Sheets đang trống.');
+      return data.values;
+    }
+    function mapStudents(rows) {
+      const headers = rows[0].map(value => String(value).trim());
+      const index = Object.fromEntries(headers.map((name, i) => [name, i]));
+      const required = ['Đã gọi', 'Mã SV', 'Họ và tên lót', 'Tên', 'Điện thoại di động'];
+      const missing = required.filter(name => index[name] === undefined);
+      if (missing.length) throw new Error(`Sheet thiếu cột: ${missing.join(', ')}`);
+      const cell = (row, name) => String(row[index[name]] ?? '').trim();
+      return rows.slice(1).map(row => {
+        const studentId = cell(row, 'Mã SV');
+        let phone = cell(row, 'Điện thoại di động').replace(/\D/g, '');
+        if (phone && !phone.startsWith('0')) phone = `0${phone}`;
+        if (studentId && phone && localCalled[studentId] === undefined && cell(row, 'Đã gọi').toUpperCase() === 'TRUE') localCalled[studentId] = true;
+        return {
+          student_id: studentId,
+          full_name: [cell(row, 'Họ và tên lót'), cell(row, 'Tên')].filter(Boolean).join(' '),
+          phone,
+          reminder: cell(row, 'Nội dung cần nhắc nhở') || 'Không có',
+          source_note: [cell(row, 'Kiểm tra dữ liệu'), cell(row, 'Ghi chú')].filter(Boolean).join(' • ')
+        };
+      }).filter(student => student.student_id && student.phone);
+    }
+    function setMode(mode) {
+      filterMode = mode;
+      document.querySelectorAll('[data-filter]').forEach(button => {
+        const active = button.dataset.filter === mode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      applyFilters();
+    }
+    function applyFilters() {
+      const query = document.getElementById('search').value.toLocaleLowerCase('vi').trim();
+      filteredStudents = allStudents.filter(student => {
+        if (filterMode === 'uncalled' && localCalled[student.student_id]) return false;
+        if (filterMode === 'called' && !localCalled[student.student_id]) return false;
+        return [student.full_name, student.student_id, student.phone].some(value => value.toLocaleLowerCase('vi').includes(query));
+      });
+      currentIndex = 0;
+      renderCurrent();
+    }
+    function renderCurrent() {
+      const card = document.getElementById('card');
+      const prev = document.getElementById('prevBtn');
+      const next = document.getElementById('nextBtn');
+      if (!filteredStudents.length) {
+        document.getElementById('counter').textContent = 'Không có sinh viên nào trong mục này';
+        card.className = 'card';
+        card.innerHTML = '<div style="margin:auto;color:#777">Danh sách trống</div>';
+        prev.disabled = next.disabled = true;
+        return;
+      }
+      const student = filteredStudents[currentIndex];
+      const isCalled = Boolean(localCalled[student.student_id]);
+      document.getElementById('counter').textContent = `Sinh viên ${currentIndex + 1} / ${filteredStudents.length}`;
+      card.className = isCalled ? 'card called' : 'card';
+      card.innerHTML = `
+        <div>
+          <div class="msv">MSV: ${escapeHtml(student.student_id)}</div>
+          <div class="name">${escapeHtml(student.full_name)}</div>
+          <div class="phone">📞 ${escapeHtml(student.phone)}</div>
+          <div class="note-box">Cần nhắc: ${escapeHtml(student.reminder)}</div>
+          ${student.source_note ? `<div class="extra-note">${escapeHtml(student.source_note)}</div>` : ''}
+          <div class="edit-note-group">
+            <div class="edit-note-label"><span>Ghi chú cuộc gọi:</span><span class="save-badge" id="saveBadge">✓ Đã lưu</span></div>
+            <textarea class="note-input" id="callNote" placeholder="Nhập ghi chú...">${escapeHtml(localNotes[student.student_id] ?? student.source_note)}</textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <a href="tel:${encodeURIComponent(student.phone)}" class="btn-call" id="callLink">Gọi ngay</a>
+          <button class="btn-check" id="toggleCalled" type="button">${isCalled ? '✓ Đã gọi (Bấm để bỏ đánh dấu)' : 'Đánh dấu đã gọi'}</button>
+        </div>`;
+      prev.disabled = currentIndex === 0;
+      next.disabled = currentIndex === filteredStudents.length - 1;
+      document.getElementById('callNote').addEventListener('input', event => {
+        localNotes[student.student_id] = event.target.value;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          writeStorage();
+          const badge = document.getElementById('saveBadge');
+          if (badge) { badge.style.opacity = '1'; setTimeout(() => { badge.style.opacity = '0'; }, 1200); }
+        }, 250);
+      });
+      document.getElementById('callLink').addEventListener('click', () => {
+        localCalled[student.student_id] = true;
+        writeStorage();
+      });
+      document.getElementById('toggleCalled').addEventListener('click', () => {
+        localCalled[student.student_id] = !localCalled[student.student_id];
+        writeStorage();
+        renderCurrent();
+      });
+    }
+    function move(offset) {
+      const newIndex = currentIndex + offset;
+      if (newIndex >= 0 && newIndex < filteredStudents.length) { currentIndex = newIndex; renderCurrent(); }
+    }
+    document.getElementById('loginButton').addEventListener('click', beginGoogleLogin);
+    document.getElementById('logoutButton').addEventListener('click', () => {
+      if (accessToken && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(accessToken, () => {});
+      accessToken = '';
+      onCaptchaExpired();
+      if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
+      allStudents = [];
+      document.getElementById('appHeader').hidden = true;
+      document.getElementById('viewer').hidden = true;
+      document.getElementById('loginPanel').hidden = false;
+    });
+    document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.filter)));
+    document.getElementById('search').addEventListener('input', applyFilters);
+    document.getElementById('prevBtn').addEventListener('click', () => move(-1));
+    document.getElementById('nextBtn').addEventListener('click', () => move(1));
+    document.addEventListener('keydown', event => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (event.key === 'ArrowLeft') move(-1);
+      if (event.key === 'ArrowRight') move(1);
+    });
+    if (CONFIG.recaptchaSiteKey) {
+      const recaptchaScript = document.createElement('script');
+      recaptchaScript.src = 'https://www.google.com/recaptcha/api.js?render=explicit&hl=vi';
+      recaptchaScript.async = true;
+      recaptchaScript.defer = true;
+      recaptchaScript.onload = () => {
+        recaptchaWidgetId = grecaptcha.render('captchaWidget', {
+          sitekey: CONFIG.recaptchaSiteKey,
+          callback: onCaptchaSolved,
+          'expired-callback': onCaptchaExpired,
+          'error-callback': () => showLoginError('Không xác minh được CAPTCHA. Thử lại.')
+        });
+      };
+      recaptchaScript.onerror = () => showLoginError('Không tải được CAPTCHA. Kiểm tra kết nối mạng rồi thử lại.');
+      document.head.appendChild(recaptchaScript);
+    }
+  </script>
+</body>
+</html>
