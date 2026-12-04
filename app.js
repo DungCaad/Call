@@ -311,12 +311,14 @@ function renderCurrent() {
   card.className = isCalled ? 'card called' : 'card';
   card.innerHTML = `
     <div class="student-content">
-      <div class="msv">MSV: ${escapeHtml(student.student_id)}</div>
-      <div class="name">${escapeHtml(student.full_name)}</div>
-      <div class="phone">📞 ${escapeHtml(student.phone)}</div>
-      ${details.length ? `<dl class="student-meta">${details.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
-      <div class="note-box">Cần nhắc: ${escapeHtml(student.reminder)}</div>
-      ${student.source_note ? `<div class="extra-note">Ghi chú: ${escapeHtml(student.source_note)}</div>` : ''}
+      <div class="student-info">
+        <div class="msv">MSV: ${escapeHtml(student.student_id)}</div>
+        <div class="name">${escapeHtml(student.full_name)}</div>
+        <div class="phone">📞 ${escapeHtml(student.phone)}</div>
+        ${details.length ? `<dl class="student-meta">${details.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
+        <div class="note-box">Cần nhắc: ${escapeHtml(student.reminder)}</div>
+        ${student.source_note ? `<div class="extra-note">Ghi chú: ${escapeHtml(student.source_note)}</div>` : ''}
+      </div>
       <div class="edit-note-group">
         <div class="edit-note-label"><span>Ghi chú cuộc gọi:</span><span class="save-badge" id="saveBadge">Chưa chỉnh sửa</span></div>
         <textarea class="note-input" id="callNote" placeholder="Nhập ghi chú...">${escapeHtml(localNotes[student.student_id] ?? student.call_note ?? '')}</textarea>
