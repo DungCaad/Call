@@ -187,6 +187,7 @@ function showPage(page) {
   const allowedPage = page === 'user' && currentUser.role !== 'admin' ? 'home' : page;
   currentPage = ['home', 'call', 'user'].includes(allowedPage) ? allowedPage : 'home';
   document.getElementById('homePage').hidden = currentPage !== 'home';
+  document.getElementById('callPage').hidden = currentPage !== 'call';
   document.getElementById('callHeader').hidden = currentPage !== 'call';
   document.getElementById('viewer').hidden = currentPage !== 'call';
   document.getElementById('status').hidden = currentPage !== 'call' || !document.getElementById('status').textContent;
@@ -353,6 +354,7 @@ function logout() {
   filteredStudents = [];
   document.getElementById('appNav').hidden = true;
   document.getElementById('accountHeader').hidden = true;
+  document.getElementById('callPage').hidden = true;
   document.getElementById('callHeader').hidden = true;
   document.getElementById('homePage').hidden = true;
   document.getElementById('viewer').hidden = true;

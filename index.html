@@ -25,14 +25,16 @@
     .error { min-height: 22px; margin-top: 12px; color: #b3261e; font-size: 14px; }
     .privacy-link { display: inline-block; margin-top: 12px; color: #1a73e8; font-size: 13px; }
     .account-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 5px; color: #555; font-size: 12px; }
-    .app-account { width: min(100% - 24px, 520px); margin: 5px auto; }
+    .app-account { width: min(100% - 24px, 780px); margin: 5px auto; color: #1a73e8; }
     .link-button { border: 0; background: transparent; color: #1a73e8; font-weight: 700; cursor: pointer; }
-    .app-nav { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100% - 24px, 520px); margin: 0 auto 8px; padding: 5px; border: 1px solid #e2e6eb; border-radius: 12px; background: #fff; }
+    .app-nav { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100% - 24px, 780px); margin: 0 auto 8px; padding: 5px; border: 1px solid #e2e6eb; border-radius: 12px; background: #fff; }
     .app-nav[hidden], .page-panel[hidden] { display: none; }
-    .page-tab { flex: 1; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; color: #5f6368; font-weight: 700; cursor: pointer; }
+    .page-tab { flex: 1; padding: 11px 12px; border: 0; border-radius: 8px; background: transparent; color: #1a73e8; font-size: 16px; font-weight: 700; cursor: pointer; }
     .page-tab[aria-current="page"] { background: #e8f0fe; color: #1a73e8; }
     .page-panel { width: 100%; min-height: 0; }
-    .home-page, .user-admin { width: min(100% - 24px, 520px); max-height: 76dvh; overflow: auto; margin: 0 auto 12px; padding: 18px; border: 1px solid #e2e6eb; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px #00000012; }
+    .home-page, .user-admin, .call-page { width: min(100% - 24px, 780px); max-height: calc(100dvh - 150px); overflow: auto; margin: 0 auto 12px; padding: 18px; border: 1px solid #e2e6eb; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px #00000012; }
+    .call-page { display: flex; flex-direction: column; }
+    .call-page[hidden] { display: none; }
     .home-page h2, .user-admin h2 { margin: 0 0 8px; color: #1a73e8; font-size: 22px; }
     .home-subtitle, .user-description { margin: 0 0 16px; color: #5f6368; line-height: 1.5; }
     .home-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
@@ -42,40 +44,40 @@
     .home-actions { display: grid; gap: 8px; margin-top: 14px; }
     .home-action { display: block; padding: 12px 14px; border: 0; border-radius: 9px; background: #1a73e8; color: #fff; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
     .home-action.secondary { border: 1px solid #d0d7de; background: #fff; color: #1a73e8; }
-    .header { width: 100%; max-width: 520px; padding: 1.5dvh 3vw .5dvh; text-align: center; flex-shrink: 0; }
+    .header { width: 100%; max-width: none; padding: 1dvh 1vw .5dvh; text-align: center; flex-shrink: 0; }
     h2 { margin: 0 0 1dvh; color: #1a73e8; font-size: 19px; }
     #search { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; outline: none; background: #fff; font-size: 16px; user-select: text; }
     #search:focus { border-color: #1a73e8; }
     .filter-bar { display: flex; justify-content: center; gap: 6px; margin-top: 1dvh; }
-    .filter-btn { padding: 5px 12px; border: 1px solid #d0d7de; border-radius: 20px; background: #fff; color: #555; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .filter-btn { min-height: 38px; padding: 6px 14px; border: 1px solid #cbd8ea; border-radius: 8px; background: #fff; color: #1a73e8; font-size: 14px; font-weight: 700; cursor: pointer; }
     .filter-btn.active { border-color: #1a73e8; background: #1a73e8; color: #fff; }
-    .counter { margin: 1dvh 0 .5dvh; color: #555; font-size: 14px; font-weight: 600; }
-    .viewer { flex: 1; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 520px; min-height: 0; padding: .5dvh 2.5vw 2dvh; gap: 2vw; }
-    .nav-btn { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 11vw; max-width: 46px; height: 48dvh; border: 1px solid #d0d7de; border-radius: 12px; background: #fff; color: #1a73e8; box-shadow: 0 2px 6px #00000010; font-size: 20px; font-weight: 700; cursor: pointer; }
+    .counter { margin: 1dvh 0 .5dvh; color: #1a73e8; font-size: 14px; font-weight: 700; }
+    .viewer { flex: 0 0 62dvh; display: flex; align-items: stretch; justify-content: space-between; width: 100%; max-width: none; min-height: 0; padding: .5dvh 0 0; gap: 12px; }
+    .nav-btn { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 54px; height: auto; border: 1px solid #cbd8ea; border-radius: 10px; background: #fff; color: #1a73e8; box-shadow: none; font-size: 20px; font-weight: 700; cursor: pointer; }
     .nav-btn:active { transform: scale(.97); background: #e8f0fe; }
     .nav-btn:disabled { border-color: #eee; background: #fafafa; color: #ccc; cursor: not-allowed; }
-    .card { display: flex; flex: 1; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; padding: 2dvh 3.5vw; border: 2px solid transparent; border-radius: 16px; background: #fff; box-shadow: 0 4px 12px #00000014; text-align: center; }
-    .card.called { border-color: #28a745; background: #f6fff8; }
+    .card { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; padding: 2dvh 2vw; border: 1px solid #e2e6eb; border-radius: 12px; background: #fff; box-shadow: none; text-align: center; }
+    .card.called { border-color: #1a73e8; background: #f6f9ff; }
     .student-content { min-height: 0; overflow: auto; }
     .student-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin: 0 0 1dvh; text-align: left; }
     .student-meta div { min-width: 0; padding: 4px 6px; border-radius: 6px; background: #f6f8fa; }
     .student-meta dt { color: #666; font-size: 10px; font-weight: 600; }
     .student-meta dd { margin: 2px 0 0; overflow-wrap: anywhere; color: #222; font-size: 12px; }
     .msv { display: inline-block; margin-bottom: .5dvh; padding: 3px 10px; border-radius: 20px; background: #e8f0fe; color: #1a73e8; font-size: 13px; font-weight: 700; }
-    .name { margin: .5dvh 0; color: #111; font-size: 20px; font-weight: 800; }
-    .phone { margin-bottom: 1dvh; color: #444; font-size: 17px; font-weight: 600; }
+    .name { margin: .5dvh 0; color: #1a73e8; font-size: 20px; font-weight: 800; }
+    .phone { margin-bottom: 1dvh; color: #1a73e8; font-size: 17px; font-weight: 600; }
     .note-box { margin-bottom: 1dvh; padding: 8px 10px; border-radius: 8px; background: #fce8e6; color: #c5221f; font-size: 14px; font-weight: 600; }
     .extra-note { margin-bottom: 1dvh; padding: 5px 8px; border-radius: 6px; background: #fff8e1; color: #555; font-size: 13px; }
     .edit-note-group { margin-bottom: 1dvh; text-align: left; }
     .edit-note-label { display: flex; justify-content: space-between; margin-bottom: 3px; color: #555; font-size: 12px; font-weight: 600; }
-    .save-badge { color: #28a745; opacity: 0; transition: opacity .3s; }
+    .save-badge { color: #1a73e8; opacity: 0; transition: opacity .3s; }
     .note-input { width: 100%; height: 12dvh; resize: none; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; outline: none; background: #fffdf5; font-size: 16px; user-select: text; }
     .note-input:focus { border-color: #1a73e8; background: #fff; }
     .actions { display: flex; flex-shrink: 0; flex-direction: column; gap: 1dvh; }
-    .btn-call { display: block; width: 100%; padding: 1.6dvh; border: 0; border-radius: 10px; background: #28a745; color: #fff; box-shadow: 0 3px 8px #28a74540; font-size: 17px; font-weight: 700; text-decoration: none; }
-    .btn-check { padding: 1.1dvh; border: 0; border-radius: 8px; background: #f1f3f4; color: #444; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .card.called .btn-check { background: #d4edda; color: #155724; }
-    .status { padding: 20px; color: #777; text-align: center; }
+    .btn-call { display: block; width: 100%; padding: 1.6dvh; border: 0; border-radius: 9px; background: #1a73e8; color: #fff; box-shadow: none; font-size: 17px; font-weight: 700; text-decoration: none; text-align: center; }
+    .btn-check { padding: 1.1dvh; border: 1px solid #cbd8ea; border-radius: 8px; background: #fff; color: #1a73e8; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .card.called .btn-check { border-color: #1a73e8; background: #e8f0fe; color: #1a73e8; }
+    .status { padding: 10px; color: #1a73e8; text-align: center; }
     .status.error { color: #b3261e; }
     .admin-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .admin-title h3 { margin: 0; color: #1a73e8; font-size: 16px; }
@@ -85,9 +87,11 @@
     .admin-submit { padding: 8px; border: 0; border-radius: 7px; background: #1a73e8; color: #fff; font-weight: 700; cursor: pointer; }
     .user-table-wrap { overflow-x: auto; margin-top: 10px; }
     .user-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
-    .user-table th, .user-table td { padding: 6px 4px; border-bottom: 1px solid #eee; }
-    .user-table button { padding: 4px 7px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; color: #1a73e8; cursor: pointer; }
-    @media (max-height: 620px) { .header { padding-top: 1dvh; } .nav-btn { height: 42dvh; } .note-input { height: 10dvh; } }
+    .user-table th, .user-table td { padding: 9px 7px; border-bottom: 1px solid #e2e6eb; color: #1a73e8; }
+    .user-table th { background: #f6f8fa; }
+    .user-table button { padding: 6px 9px; border: 1px solid #cbd8ea; border-radius: 8px; background: #fff; color: #1a73e8; cursor: pointer; }
+    @media (max-height: 620px) { .header { padding-top: 1dvh; } .viewer { flex-basis: 58dvh; } .note-input { height: 10dvh; } }
+    @media (max-width: 560px) { .home-page, .user-admin, .call-page { padding: 12px; } .home-stats { gap: 8px; } .viewer { flex-basis: 64dvh; gap: 6px; } .nav-btn { width: 38px; } .card { padding: 1dvh 2vw; } }
   </style>
 </head>
 <body>
@@ -124,6 +128,7 @@
       <button class="home-action secondary" id="homeUserButton" type="button" data-open-page="user" hidden>Mở trang User</button>
     </div>
   </section>
+  <section class="call-page page-panel" id="callPage" hidden>
   <header class="header page-panel" id="callHeader" hidden>
     <h2>Danh sách nhắc nhở sinh viên</h2>
     <input type="search" id="search" placeholder="Tìm nhanh tên, mã SV hoặc SĐT..." autocomplete="off">
@@ -134,18 +139,19 @@
     </div>
     <div class="counter" id="counter"></div>
   </header>
-  <section class="user-admin page-panel" id="userAdminPanel" hidden>
-    <h2>User</h2>
-    <p class="user-description">Danh sách tài khoản lấy từ tab <b>TaiKhoan</b> trong Google Sheet. Thêm, sửa hoặc khóa tài khoản trực tiếp trong Sheet.</p>
-    <div class="error" id="adminError" role="alert"></div>
-    <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Tài khoản</th><th>Mã</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
-  </section>
   <main class="viewer page-panel" id="viewer" hidden>
     <button class="nav-btn" id="prevBtn" type="button" title="Sinh viên trước" aria-label="Sinh viên trước">◀</button>
     <article class="card" id="card" aria-live="polite"></article>
     <button class="nav-btn" id="nextBtn" type="button" title="Sinh viên tiếp theo" aria-label="Sinh viên tiếp theo">▶</button>
   </main>
   <div class="status" id="status" hidden></div>
+  </section>
+  <section class="user-admin page-panel" id="userAdminPanel" hidden>
+    <h2>User</h2>
+    <p class="user-description">Danh sách tài khoản lấy từ tab <b>TaiKhoan</b> trong Google Sheet. Thêm, sửa hoặc khóa tài khoản trực tiếp trong Sheet.</p>
+    <div class="error" id="adminError" role="alert"></div>
+    <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Tài khoản</th><th>Mã</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
+  </section>
   <script src="app.js" defer></script>
 </body>
 </html>
