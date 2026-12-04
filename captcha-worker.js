@@ -263,7 +263,7 @@ async function getAuthorizedStudents(account, env) {
   const indexes = headerIndexes(rows[0]);
   const required = [
     "Đã gọi", "Mã SV", "Họ và tên lót", "Tên", "Điện thoại di động",
-    "Nội dung cần nhắc nhở", "Kiểm tra dữ liệu", "Ghi chú", "Quyền truy cập"
+    "Nội dung cần nhắc nhở", "Kiểm tra dữ liệu", "Ghi chú"
   ];
   const missing = required.filter(header => indexes[header.toLowerCase()] === undefined);
   if (missing.length) throw new Error(`Student sheet missing columns: ${missing.join(", ")}`);
@@ -276,12 +276,21 @@ async function getAuthorizedStudents(account, env) {
   }).map(row => {
     let phone = getCell(row, indexes, "Điện thoại di động").replace(/\D/g, "");
     if (phone && !phone.startsWith("0")) phone = `0${phone}`;
+    const callLink = getCell(row, indexes, "link gọi");
     return {
       student_id: getCell(row, indexes, "Mã SV"),
       full_name: [getCell(row, indexes, "Họ và tên lót"), getCell(row, indexes, "Tên")].filter(Boolean).join(" "),
       phone,
+      call_link: callLink,
+      campus: getCell(row, indexes, "Cơ sở"),
+      ccav: getCell(row, indexes, "CCAV"),
+      ccth: getCell(row, indexes, "CCTH"),
+      nckh: getCell(row, indexes, "NCKH"),
+      required_content_count: getCell(row, indexes, "Số nội dung phải đạt"),
+      missing_content_count: getCell(row, indexes, "Số nội dung còn thiếu"),
       reminder: getCell(row, indexes, "Nội dung cần nhắc nhở") || "Không có",
-      source_note: [getCell(row, indexes, "Kiểm tra dữ liệu"), getCell(row, indexes, "Ghi chú")].filter(Boolean).join(" • "),
+      data_check: getCell(row, indexes, "Kiểm tra dữ liệu"),
+      source_note: getCell(row, indexes, "Ghi chú"),
       called: getCell(row, indexes, "Đã gọi").toUpperCase() === "TRUE"
     };
   });

@@ -186,7 +186,9 @@ function renderCurrent() {
   const previous = document.getElementById('prevBtn');
   const next = document.getElementById('nextBtn');
   if (!filteredStudents.length) {
-    document.getElementById('counter').textContent = 'Không có sinh viên nào được cấp quyền trong mục này';
+    document.getElementById('counter').textContent = currentUser?.role === 'user'
+      ? 'Bạn chưa được cấp quyền xem hồ sơ nào trong mục này'
+      : 'Không có hồ sơ nào trong mục này';
     card.className = 'card';
     card.innerHTML = '<div style="margin:auto;color:#777">Danh sách trống</div>';
     previous.disabled = next.disabled = true;
@@ -194,15 +196,26 @@ function renderCurrent() {
   }
   const student = filteredStudents[currentIndex];
   const isCalled = Boolean(localCalled[student.student_id]);
+  const details = [
+    ['Link gọi', student.call_link],
+    ['Cơ sở', student.campus],
+    ['CCAV', student.ccav],
+    ['CCTH', student.ccth],
+    ['NCKH', student.nckh],
+    ['Số nội dung phải đạt', student.required_content_count],
+    ['Số nội dung còn thiếu', student.missing_content_count],
+    ['Kiểm tra dữ liệu', student.data_check]
+  ].filter(([, value]) => String(value ?? '').trim());
   document.getElementById('counter').textContent = `Sinh viên ${currentIndex + 1} / ${filteredStudents.length}`;
   card.className = isCalled ? 'card called' : 'card';
   card.innerHTML = `
-    <div>
+    <div class="student-content">
       <div class="msv">MSV: ${escapeHtml(student.student_id)}</div>
       <div class="name">${escapeHtml(student.full_name)}</div>
       <div class="phone">📞 ${escapeHtml(student.phone)}</div>
+      ${details.length ? `<dl class="student-meta">${details.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
       <div class="note-box">Cần nhắc: ${escapeHtml(student.reminder)}</div>
-      ${student.source_note ? `<div class="extra-note">${escapeHtml(student.source_note)}</div>` : ''}
+      ${student.source_note ? `<div class="extra-note">Ghi chú: ${escapeHtml(student.source_note)}</div>` : ''}
       <div class="edit-note-group">
         <div class="edit-note-label"><span>Ghi chú cuộc gọi:</span><span class="save-badge" id="saveBadge">✓ Đã lưu</span></div>
         <textarea class="note-input" id="callNote" placeholder="Nhập ghi chú...">${escapeHtml(localNotes[student.student_id] ?? student.source_note)}</textarea>

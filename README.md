@@ -8,11 +8,11 @@ Tạo hai tab trong cùng một spreadsheet.
 
 ### Tab sinh viên
 
-Worker đọc tab có `gid` đặt trong `STUDENTS_GID` (mặc định `0`). Hàng đầu tiên cần có các cột:
+Worker đọc tab có `gid` đặt trong `STUDENTS_GID` (mặc định `0`). Hàng đầu tiên dùng các cột trong danh sách sinh viên:
 
-`Đã gọi`, `Mã SV`, `Họ và tên lót`, `Tên`, `Điện thoại di động`, `Nội dung cần nhắc nhở`, `Kiểm tra dữ liệu`, `Ghi chú`, `Quyền truy cập`.
+`Đã gọi`, `link gọi`, `Mã SV`, `Họ và tên lót`, `Tên`, `Điện thoại di động`, `Cơ sở`, `CCAV`, `CCTH`, `NCKH`, `Số nội dung phải đạt`, `Số nội dung còn thiếu`, `Nội dung cần nhắc nhở`, `Kiểm tra dữ liệu`, `Ghi chú`.
 
-Cột `Quyền truy cập` chứa mảng JSON các mã user, ví dụ `["user_001","user_002"]`. Chỉ user có mã nằm trong mảng mới thấy dòng đó; admin thấy mọi dòng. Tab này cần có hàng tiêu đề và dữ liệu sinh viên.
+Để giữ nguyên thứ tự CSV, thêm cột `Quyền truy cập` sau `Ghi chú`. Cột này chứa mảng JSON các mã user, ví dụ `["user_001","user_002"]`. Chỉ user có mã nằm trong mảng mới thấy dòng đó; admin thấy mọi dòng. Nếu cột chưa có hoặc ô quyền để trống, user vẫn vào được trang gọi nhưng không thấy hồ sơ nào; admin vẫn thấy hồ sơ. Ứng dụng tìm dữ liệu theo tên cột nên vị trí cột quyền có thể thay đổi.
 
 ### Tab tài khoản `TaiKhoan`
 
