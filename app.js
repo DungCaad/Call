@@ -1,17 +1,13 @@
-// Chỉ gồm giá trị công khai; không đặt secret Google hoặc CAPTCHA ở đây.
+// Public frontend settings only. Passwords and signing secrets stay server-side.
 const CONFIG = {
-  googleClientId: '170091411499-va2nbnjltiq4d6rlirdhga5ehek168rp.apps.googleusercontent.com',
   workerUrl: 'https://call-backend.0116476089dung.workers.dev',
   recaptchaSiteKey: '6LfEzj4uAAAAAPfWSZ83mZh6H1O40f3OPqG4tDVB'
 };
 
 let currentUser = null;
-let currentCredential = '';
+let currentSessionToken = '';
 let captchaTicket = '';
 let recaptchaWidgetId = null;
-let googleIdentityReady = false;
-let googleInitialized = false;
-let googleButtonRendered = false;
 let users = [];
 let allStudents = [];
 let filteredStudents = [];
@@ -61,16 +57,13 @@ function workerEndpoint(path) {
 }
 
 const errorMessages = {
-  account_not_enabled: 'Gmail này chưa có trong danh sách user hoặc đã bị tắt. Hãy liên hệ admin.',
-  admin_required: 'Chỉ admin mới được quản lý user.',
+  account_sheet_not_initialized: 'Chưa có tab TaiKhoan hoặc thiếu cột tài khoản. Hãy kiểm tra Google Sheet.',
+  invalid_credentials: 'Tài khoản hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.',
+  login_session_expired: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
   captcha_expired: 'Phiên CAPTCHA đã hết hạn. Hãy tải lại trang và xác nhận CAPTCHA lại.',
   captcha_failed: 'CAPTCHA chưa hợp lệ. Hãy xác nhận lại.',
-  google_login_expired: 'Phiên đăng nhập Google đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.',
-  user_directory_not_initialized: 'Admin cần khởi tạo users.csv trong Cloudflare KV trước khi đăng nhập.',
-  user_id_already_assigned: 'Mã user này đã được cấp cho tài khoản khác.',
-  at_least_one_active_admin_required: 'Phải giữ lại ít nhất một admin đang hoạt động.',
-  invalid_user: 'Email, mã user hoặc vai trò chưa hợp lệ.',
-  sheet_missing_access_column: 'Sheet sinh viên cần có cột “Quyền truy cập” với giá trị là mảng JSON user_id.'
+  sheet_missing_access_column: 'Sheet sinh viên cần có cột “Quyền truy cập” với giá trị là mảng JSON user_id.',
+  student_sheet_empty: 'Tab sinh viên đang trống. Hãy thêm hàng tiêu đề và dữ liệu sinh viên vào Google Sheet.'
 };
 
 async function workerRequest(path, payload) {
@@ -89,38 +82,16 @@ async function workerRequest(path, payload) {
   return result;
 }
 
-function initializeGoogleButton() {
-  if (!captchaTicket || !googleIdentityReady || googleButtonRendered) return;
-  if (!CONFIG.googleClientId || CONFIG.googleClientId.startsWith('YOUR_')) {
-    showLoginError('Điền Google OAuth Client ID vào CONFIG trong app.js.');
-    return;
-  }
-  if (!googleInitialized) {
-    google.accounts.id.initialize({
-      client_id: CONFIG.googleClientId,
-      callback: handleGoogleCredential,
-      auto_select: false,
-      cancel_on_tap_outside: true
-    });
-    googleInitialized = true;
-  }
-  const buttonHost = document.getElementById('googleLoginButton');
-  buttonHost.hidden = false;
-  google.accounts.id.renderButton(buttonHost, { theme: 'outline', size: 'large', shape: 'rectangular', text: 'signin_with', width: 300 });
-  googleButtonRendered = true;
-}
-
 async function onCaptchaSolved(token) {
   captchaTicket = '';
-  googleButtonRendered = false;
-  document.getElementById('googleLoginButton').hidden = true;
+  document.getElementById('loginForm').hidden = true;
   showLoginError('Đang xác minh CAPTCHA...');
   try {
     const result = await workerRequest('/verify-captcha', { token });
     if (!result.success || !result.captchaTicket) throw new Error('Worker không xác nhận được CAPTCHA.');
     captchaTicket = result.captchaTicket;
-    document.getElementById('loginError').textContent = 'Đã xác minh CAPTCHA. Tiếp tục bằng Google.';
-    initializeGoogleButton();
+    document.getElementById('loginError').textContent = 'CAPTCHA hợp lệ. Nhập tài khoản và mật khẩu.';
+    document.getElementById('loginForm').hidden = false;
   } catch (error) {
     showLoginError(error.message);
     if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
@@ -129,24 +100,27 @@ async function onCaptchaSolved(token) {
 
 function onCaptchaExpired() {
   captchaTicket = '';
-  googleButtonRendered = false;
-  document.getElementById('googleLoginButton').hidden = true;
-  document.getElementById('googleLoginButton').replaceChildren();
+  document.getElementById('loginForm').hidden = true;
   showLoginError('CAPTCHA hết hạn. Vui lòng xác nhận lại.');
 }
 
-async function handleGoogleCredential(response) {
-  if (!response.credential) {
-    showLoginError('Đăng nhập Google không thành công. Hãy thử lại.');
+async function handlePasswordLogin(event) {
+  event.preventDefault();
+  if (!captchaTicket) {
+    showLoginError('Hãy xác nhận CAPTCHA trước khi đăng nhập.');
     return;
   }
-  currentCredential = response.credential;
+  const username = document.getElementById('username').value.trim();
+  const passwordInput = document.getElementById('password');
+  const password = passwordInput.value;
+  const submit = document.querySelector('#loginForm button[type="submit"]');
+  submit.disabled = true;
   try {
-    showLoginError('Đang xác thực tài khoản và kiểm tra quyền...');
-    const result = await workerRequest('/api/students', {
-      credential: currentCredential,
-      captchaTicket
-    });
+    showLoginError('Đang kiểm tra tài khoản...');
+    const login = await workerRequest('/api/login', { username, password, captchaTicket });
+    passwordInput.value = '';
+    currentSessionToken = login.sessionToken;
+    const result = await workerRequest('/api/students', { sessionToken: currentSessionToken });
     currentUser = result.user;
     allStudents = Array.isArray(result.students) ? result.students : [];
     users = Array.isArray(result.users) ? result.users : [];
@@ -156,7 +130,7 @@ async function handleGoogleCredential(response) {
       if (localCalled[student.student_id] === undefined && student.called) localCalled[student.student_id] = true;
     }
     writeStorage();
-    document.getElementById('accountLabel').textContent = `${currentUser.email} · ${currentUser.user_id} · ${currentUser.role}`;
+    document.getElementById('accountLabel').textContent = `${currentUser.username} · ${currentUser.user_id} · ${currentUser.role}`;
     document.getElementById('manageUsersButton').hidden = currentUser.role !== 'admin';
     document.getElementById('loginPanel').hidden = true;
     document.getElementById('appHeader').hidden = false;
@@ -165,8 +139,11 @@ async function handleGoogleCredential(response) {
     setStatus('');
     applyFilters();
   } catch (error) {
-    currentCredential = '';
+    currentSessionToken = '';
+    passwordInput.value = '';
     showLoginError(error.message);
+  } finally {
+    submit.disabled = false;
   }
 }
 
@@ -174,58 +151,11 @@ function updateUserTable() {
   const body = document.getElementById('userTableBody');
   body.innerHTML = users.map(user => `
     <tr>
-      <td>${escapeHtml(user.email)}</td>
+      <td>${escapeHtml(user.username)}</td>
       <td>${escapeHtml(user.user_id)}</td>
       <td>${user.role === 'admin' ? 'Admin' : 'User'}</td>
       <td>${user.active ? 'Hoạt động' : 'Đã tắt'}</td>
-      <td><button type="button" data-edit-email="${escapeHtml(user.email)}">Sửa</button></td>
     </tr>`).join('');
-  body.querySelectorAll('[data-edit-email]').forEach(button => button.addEventListener('click', () => {
-    const user = users.find(item => item.email === button.dataset.editEmail);
-    if (!user) return;
-    document.getElementById('userEmail').value = user.email;
-    document.getElementById('userId').value = user.user_id;
-    document.getElementById('userRole').value = user.role;
-    document.getElementById('userActive').checked = user.active;
-    document.getElementById('adminError').textContent = `Đang sửa ${user.email}.`;
-  }));
-}
-
-function setAdminNotice(message, isError = false) {
-  const element = document.getElementById('adminError');
-  element.textContent = message;
-  element.style.color = isError ? '#b3261e' : '#188038';
-}
-
-async function saveUser(event) {
-  event.preventDefault();
-  if (!currentUser || currentUser.role !== 'admin') return;
-  const user = {
-    email: document.getElementById('userEmail').value,
-    user_id: document.getElementById('userId').value,
-    role: document.getElementById('userRole').value,
-    active: document.getElementById('userActive').checked
-  };
-  const submit = document.querySelector('#userForm button[type="submit"]');
-  submit.disabled = true;
-  setAdminNotice('Đang lưu user...');
-  try {
-    const result = await workerRequest('/api/users', { credential: currentCredential, captchaTicket, user });
-    users = result.users || [];
-    updateUserTable();
-    document.getElementById('userForm').reset();
-    document.getElementById('userActive').checked = true;
-    setAdminNotice('Đã cập nhật danh sách user. Thay đổi quyền có thể mất tối đa khoảng một phút mới lan đến mọi khu vực.');
-    const signedInUser = users.find(item => item.email === currentUser.email);
-    if (!signedInUser || !signedInUser.active || signedInUser.role !== 'admin' || signedInUser.user_id !== currentUser.user_id) {
-      logout();
-      showLoginError('Tài khoản hiện tại vừa bị đổi quyền. Hãy đăng nhập lại.');
-    }
-  } catch (error) {
-    setAdminNotice(error.message, true);
-  } finally {
-    submit.disabled = false;
-  }
 }
 
 function setMode(mode) {
@@ -312,18 +242,17 @@ function move(offset) {
 
 function logout() {
   currentUser = null;
-  currentCredential = '';
+  currentSessionToken = '';
   captchaTicket = '';
   users = [];
   allStudents = [];
   filteredStudents = [];
-  googleButtonRendered = false;
   document.getElementById('appHeader').hidden = true;
   document.getElementById('viewer').hidden = true;
   document.getElementById('userAdminPanel').hidden = true;
   document.getElementById('loginPanel').hidden = false;
-  document.getElementById('googleLoginButton').hidden = true;
-  document.getElementById('googleLoginButton').replaceChildren();
+  document.getElementById('loginForm').hidden = true;
+  document.getElementById('password').value = '';
   document.getElementById('manageUsersButton').hidden = true;
   if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
   onCaptchaExpired();
@@ -348,7 +277,7 @@ document.getElementById('manageUsersButton').addEventListener('click', () => {
 document.getElementById('closeUserAdmin').addEventListener('click', () => {
   document.getElementById('userAdminPanel').hidden = true;
 });
-document.getElementById('userForm').addEventListener('submit', saveUser);
+document.getElementById('loginForm').addEventListener('submit', handlePasswordLogin);
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.filter)));
 document.getElementById('search').addEventListener('input', applyFilters);
 document.getElementById('prevBtn').addEventListener('click', () => move(-1));
@@ -386,8 +315,3 @@ if (CONFIG.recaptchaSiteKey) {
 } else {
   showLoginError('Điền reCAPTCHA site key vào CONFIG trong app.js.');
 }
-
-loadExternalScript('https://accounts.google.com/gsi/client', () => {
-  googleIdentityReady = true;
-  initializeGoogleButton();
-}, () => showLoginError('Không tải được Google Sign-In. Kiểm tra kết nối mạng rồi thử lại.'));

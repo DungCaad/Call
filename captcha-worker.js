@@ -1,11 +1,7 @@
 const STUDENT_SCOPE = "https://www.googleapis.com/auth/spreadsheets.readonly";
-const GOOGLE_CERTS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
-const USERS_KEY = "users.csv";
 
-let cachedGoogleKeys = null;
-let googleKeysExpireAt = 0;
 let cachedServiceToken = "";
 let serviceTokenExpireAt = 0;
 
@@ -44,7 +40,7 @@ function decodeJsonSegment(segment) {
 
 async function makeCaptchaTicket(env) {
   const now = Math.floor(Date.now() / 1000);
-  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({ exp: now + 28800, iat: now })));
+  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({ exp: now + 300, iat: now })));
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(env.CAPTCHA_TICKET_SECRET),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
@@ -85,45 +81,6 @@ async function verifyRecaptcha(token, request, env) {
   if (!response.ok) return false;
   const result = await response.json();
   return result.success === true && result.hostname === env.ALLOWED_HOSTNAME;
-}
-
-async function getGoogleKeys() {
-  if (cachedGoogleKeys && googleKeysExpireAt > Date.now()) return cachedGoogleKeys;
-  const response = await fetch(GOOGLE_CERTS_URL);
-  if (!response.ok) throw new Error("Google signing keys unavailable");
-  const body = await response.json();
-  const maxAge = Number((response.headers.get("Cache-Control") || "").match(/max-age=(\d+)/)?.[1] || 300);
-  cachedGoogleKeys = body.keys || [];
-  googleKeysExpireAt = Date.now() + maxAge * 1000;
-  return cachedGoogleKeys;
-}
-
-async function verifyGoogleCredential(idToken, env) {
-  const parts = typeof idToken === "string" ? idToken.split(".") : [];
-  if (parts.length !== 3) throw new Error("Google sign-in token is invalid");
-  const header = decodeJsonSegment(parts[0]);
-  const claims = decodeJsonSegment(parts[1]);
-  if (header.alg !== "RS256" || !header.kid) throw new Error("Google token algorithm is invalid");
-  const keys = await getGoogleKeys();
-  const jwk = keys.find(key => key.kid === header.kid && key.kty === "RSA");
-  if (!jwk) throw new Error("Google signing key not found");
-  const key = await crypto.subtle.importKey(
-    "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
-  );
-  const verified = await crypto.subtle.verify(
-    "RSASSA-PKCS1-v1_5", key, decodeBase64Url(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
-  );
-  const now = Math.floor(Date.now() / 1000);
-  const issuerOk = ["accounts.google.com", "https://accounts.google.com"].includes(claims.iss);
-  const audienceOk = claims.aud === env.GOOGLE_CLIENT_ID || (Array.isArray(claims.aud) && claims.aud.includes(env.GOOGLE_CLIENT_ID));
-  if (!verified || !issuerOk || !audienceOk || claims.exp <= now || claims.iat > now + 60 || claims.email_verified !== true || !claims.email) {
-    throw new Error("Google identity could not be verified");
-  }
-  return {
-    email: String(claims.email).trim().toLowerCase(),
-    name: String(claims.name || ""),
-    subject: String(claims.sub || "")
-  };
 }
 
 function pemToBytes(privateKey) {
@@ -187,84 +144,26 @@ async function readSheetRows(gid, env, accessToken) {
   return result.values;
 }
 
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let value = "";
-  let quoted = false;
-  for (let index = 0; index < text.length; index++) {
-    const character = text[index];
-    if (character === '"' && quoted && text[index + 1] === '"') {
-      value += '"';
-      index++;
-    } else if (character === '"') {
-      quoted = !quoted;
-    } else if (character === "," && !quoted) {
-      row.push(value);
-      value = "";
-    } else if ((character === "\n" || character === "\r") && !quoted) {
-      if (character === "\r" && text[index + 1] === "\n") index++;
-      row.push(value);
-      if (row.some(cell => cell !== "")) rows.push(row);
-      row = [];
-      value = "";
-    } else {
-      value += character;
-    }
-  }
-  if (value || row.length) {
-    row.push(value);
-    if (row.some(cell => cell !== "")) rows.push(row);
-  }
-  return rows;
-}
-
-function csvCell(value) {
-  const text = String(value ?? "");
-  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
-
-function serializeCsv(users) {
-  const rows = [["email", "user_id", "role", "active"], ...users.map(user => [user.email, user.user_id, user.role, user.active ? "true" : "false"] )];
-  return rows.map(row => row.map(csvCell).join(",")).join("\r\n");
-}
-
-function parseUsersCsv(csv) {
-  const rows = parseCsv(csv || "");
-  if (!rows.length) return [];
-  const headers = rows[0].map(value => value.replace(/^\uFEFF/, "").trim().toLowerCase());
-  const indexes = Object.fromEntries(headers.map((header, index) => [header, index]));
-  if (["email", "user_id", "role"].some(name => indexes[name] === undefined)) throw new Error("users.csv needs email,user_id,role columns");
-  return rows.slice(1).map(row => ({
-    email: String(row[indexes.email] || "").trim().toLowerCase(),
-    user_id: String(row[indexes.user_id] || "").trim(),
-    role: String(row[indexes.role] || "").trim().toLowerCase(),
-    active: indexes.active === undefined || !["false", "0", "no", "inactive"].includes(String(row[indexes.active] || "true").trim().toLowerCase())
-  })).filter(user => user.email && user.user_id && ["admin", "user"].includes(user.role));
-}
-
-async function getUsers(env) {
-  if (!env.USERS_KV) throw new Error("Bind a private Workers KV namespace as USERS_KV");
-  const csv = await env.USERS_KV.get(USERS_KEY);
-  if (csv === null) throw new Error("Initialize users.csv in the private Workers KV namespace");
-  return parseUsersCsv(csv);
-}
-
-async function authenticateRequest(payload, env) {
-  if (!(await isCaptchaTicketValid(payload.captchaTicket, env))) throw new Error("Captcha verification expired; try again");
-  const identity = await verifyGoogleCredential(payload.credential, env);
-  const users = await getUsers(env);
-  const account = users.find(user => user.email === identity.email && user.active);
-  if (!account) throw new Error("Google account is not enabled for this app");
-  return { identity, account, users };
+async function readSheetRowsByTitle(title, env, accessToken) {
+  const metadata = await sheetsGet(
+    `${GOOGLE_SHEETS_API}${encodeURIComponent(env.GOOGLE_SHEET_ID)}?fields=sheets.properties(sheetId,title)`, accessToken
+  );
+  const sheet = (metadata.sheets || []).map(item => item.properties).find(item => item.title === title);
+  if (!sheet) throw new Error(`Account sheet "${title}" was not found`);
+  const range = `'${sheet.title.replace(/'/g, "''")}'!A:Z`;
+  const result = await sheetsGet(
+    `${GOOGLE_SHEETS_API}${encodeURIComponent(env.GOOGLE_SHEET_ID)}/values/${encodeURIComponent(range)}`, accessToken
+  );
+  if (!Array.isArray(result.values) || !result.values.length) throw new Error(`Account sheet "${title}" is empty`);
+  return result.values;
 }
 
 function headerIndexes(headerRow) {
-  return Object.fromEntries(headerRow.map((value, index) => [String(value || "").trim(), index]));
+  return Object.fromEntries(headerRow.map((value, index) => [String(value || "").trim().toLowerCase(), index]));
 }
 
 function getCell(row, indexes, header) {
-  const index = indexes[header];
+  const index = indexes[String(header).trim().toLowerCase()];
   return index === undefined || index >= row.length ? "" : String(row[index] ?? "").trim();
 }
 
@@ -278,6 +177,82 @@ function parseAccessIds(raw) {
   }
 }
 
+async function getAccounts(env, serviceToken) {
+  const rows = await readSheetRowsByTitle(env.USERS_TAB_NAME || "TaiKhoan", env, serviceToken);
+  const indexes = headerIndexes(rows[0]);
+  const required = ["username", "password_hash", "user_id", "role", "active"];
+  const missing = required.filter(name => indexes[name] === undefined);
+  if (missing.length) throw new Error(`Account sheet missing columns: ${missing.join(", ")}`);
+  return rows.slice(1).map(row => ({
+    username: getCell(row, indexes, "username").toLowerCase(),
+    password_hash: getCell(row, indexes, "password_hash"),
+    user_id: getCell(row, indexes, "user_id"),
+    role: getCell(row, indexes, "role").toLowerCase(),
+    active: ["true", "1", "yes", "active"].includes(getCell(row, indexes, "active").toLowerCase())
+  })).filter(account => account.username && account.user_id && ["admin", "user"].includes(account.role));
+}
+
+async function verifyPassword(password, encodedHash) {
+  const [algorithm, iterationText, saltText, digestText, extra] = String(encodedHash || "").split("$");
+  const iterations = Number(iterationText);
+  if (algorithm !== "pbkdf2_sha256" || !Number.isInteger(iterations) || iterations < 100000 || iterations > 500000 || !saltText || !digestText || extra !== undefined) return false;
+  try {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const digest = new Uint8Array(await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: decodeBase64Url(saltText), iterations, hash: "SHA-256" }, key, 256
+    ));
+    const expected = decodeBase64Url(digestText);
+    if (digest.length !== expected.length) return false;
+    let difference = 0;
+    for (let index = 0; index < digest.length; index++) difference |= digest[index] ^ expected[index];
+    return difference === 0;
+  } catch {
+    return false;
+  }
+}
+
+async function makeSessionToken(account, env) {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
+    type: "session", username: account.username, user_id: account.user_id, role: account.role,
+    iat: now, exp: now + 28800
+  })));
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(env.CAPTCHA_TICKET_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return `${payload}.${bytesToBase64Url(new Uint8Array(signature))}`;
+}
+
+async function authenticateRequest(payload, env) {
+  if (!payload.sessionToken || !env.CAPTCHA_TICKET_SECRET) throw new Error("Login session expired");
+  const [payloadPart, signaturePart, extra] = String(payload.sessionToken).split(".");
+  if (!payloadPart || !signaturePart || extra) throw new Error("Login session expired");
+  let session;
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(env.CAPTCHA_TICKET_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]
+    );
+    const valid = await crypto.subtle.verify(
+      "HMAC", key, decodeBase64Url(signaturePart), new TextEncoder().encode(payloadPart)
+    );
+    session = decodeJsonSegment(payloadPart);
+    const now = Math.floor(Date.now() / 1000);
+    if (!valid || session.type !== "session" || session.exp <= now || session.iat > now + 30) throw new Error("Login session expired");
+  } catch {
+    throw new Error("Login session expired");
+  }
+  const serviceToken = await getServiceAccountToken(env);
+  const accounts = await getAccounts(env, serviceToken);
+  const account = accounts.find(item => item.username === session.username && item.active);
+  if (!account || account.user_id !== session.user_id || account.role !== session.role) throw new Error("Login session expired");
+  return { account, accounts, serviceToken };
+}
+
+function publicAccount(account) {
+  return { username: account.username, user_id: account.user_id, role: account.role, active: account.active };
+}
+
 async function getAuthorizedStudents(account, env) {
   const serviceToken = await getServiceAccountToken(env);
   const rows = await readSheetRows(env.STUDENTS_GID || "0", env, serviceToken);
@@ -286,7 +261,7 @@ async function getAuthorizedStudents(account, env) {
     "Đã gọi", "Mã SV", "Họ và tên lót", "Tên", "Điện thoại di động",
     "Nội dung cần nhắc nhở", "Kiểm tra dữ liệu", "Ghi chú", "Quyền truy cập"
   ];
-  const missing = required.filter(header => indexes[header] === undefined);
+  const missing = required.filter(header => indexes[header.toLowerCase()] === undefined);
   if (missing.length) throw new Error(`Student sheet missing columns: ${missing.join(", ")}`);
   const adminsSeeAll = account.role === "admin";
   return rows.slice(1).filter(row => {
@@ -306,20 +281,6 @@ async function getAuthorizedStudents(account, env) {
       called: getCell(row, indexes, "Đã gọi").toUpperCase() === "TRUE"
     };
   });
-}
-
-function publicUser(user) {
-  return { email: user.email, user_id: user.user_id, role: user.role, active: user.active };
-}
-
-function validUserInput(input) {
-  if (!input || typeof input !== "object") return null;
-  const email = String(input.email || "").trim().toLowerCase();
-  const user_id = String(input.user_id || "").trim();
-  const role = String(input.role || "").trim().toLowerCase();
-  const active = input.active !== false;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[\w.-]{1,64}$/.test(user_id) || !["admin", "user"].includes(role)) return null;
-  return { email, user_id, role, active };
 }
 
 async function routeRequest(request, env) {
@@ -344,34 +305,33 @@ async function routeRequest(request, env) {
       return reply({ success: true, captchaTicket: await makeCaptchaTicket(env) }, 200, origin);
     }
 
-    if (path.endsWith("/api/students")) {
-      const { identity, account, users } = await authenticateRequest(payload, env);
-      const students = await getAuthorizedStudents(account, env);
+    if (path.endsWith("/api/login")) {
+      if (!(await isCaptchaTicketValid(payload.captchaTicket, env))) throw new Error("Captcha verification expired; try again");
+      const username = String(payload.username || "").trim().toLowerCase();
+      const password = String(payload.password || "");
+      if (!username || !password || username.length > 64 || password.length > 256) {
+        return reply({ error: "invalid_credentials" }, 401, origin);
+      }
+      const serviceToken = await getServiceAccountToken(env);
+      const accounts = await getAccounts(env, serviceToken);
+      const account = accounts.find(item => item.username === username && item.active);
+      if (!account || !(await verifyPassword(password, account.password_hash))) {
+        return reply({ error: "invalid_credentials" }, 401, origin);
+      }
       return reply({
-        user: { email: identity.email, user_id: account.user_id, role: account.role },
-        students,
-        users: account.role === "admin" ? users.map(publicUser) : []
+        sessionToken: await makeSessionToken(account, env),
+        user: publicAccount(account)
       }, 200, origin);
     }
 
-    if (path.endsWith("/api/users")) {
-      const { account, users } = await authenticateRequest(payload, env);
-      if (account.role !== "admin") return reply({ error: "admin_required" }, 403, origin);
-      const nextUser = validUserInput(payload.user);
-      if (!nextUser) return reply({ error: "invalid_user" }, 400, origin);
-      const byEmail = users.findIndex(user => user.email === nextUser.email);
-      const byId = users.findIndex(user => user.user_id === nextUser.user_id);
-      if (byEmail >= 0 && byId >= 0 && byEmail !== byId) {
-        return reply({ error: "user_id_already_assigned" }, 409, origin);
-      }
-      const existing = byEmail >= 0 ? byEmail : byId;
-      if (existing >= 0) users[existing] = nextUser;
-      else users.push(nextUser);
-      if (!users.some(user => user.role === "admin" && user.active)) {
-        return reply({ error: "at_least_one_active_admin_required" }, 400, origin);
-      }
-      await env.USERS_KV.put(USERS_KEY, serializeCsv(users));
-      return reply({ users: users.map(publicUser) }, 200, origin);
+    if (path.endsWith("/api/students")) {
+      const { account, accounts } = await authenticateRequest(payload, env);
+      const students = await getAuthorizedStudents(account, env);
+      return reply({
+        user: publicAccount(account),
+        students,
+        users: account.role === "admin" ? accounts.map(publicAccount) : []
+      }, 200, origin);
     }
 
     return reply({ error: "not_found" }, 404, origin);
@@ -379,8 +339,11 @@ async function routeRequest(request, env) {
     const message = String(error?.message || "request_failed");
     if (message.includes("not enabled")) return reply({ error: "account_not_enabled" }, 403, origin);
     if (message.includes("Captcha verification expired")) return reply({ error: "captcha_expired" }, 401, origin);
-    if (message.includes("Google identity") || message.includes("Google token")) return reply({ error: "google_login_expired" }, 401, origin);
-    if (message.includes("users.csv")) return reply({ error: "user_directory_not_initialized" }, 503, origin);
+    if (message.includes("Login session expired")) return reply({ error: "login_session_expired" }, 401, origin);
+    if (message.includes("Account sheet") || message.includes("Sheet tab \"TaiKhoan\"") || message.includes("Sheet tab 'TaiKhoan'")) {
+      return reply({ error: "account_sheet_not_initialized", detail: message }, 503, origin);
+    }
+    if (message.includes("Sheet tab is empty")) return reply({ error: "student_sheet_empty" }, 503, origin);
     if (message.includes("missing columns")) return reply({ error: "sheet_missing_access_column", detail: message }, 503, origin);
     return reply({ error: "request_failed", detail: message }, 502, origin);
   }

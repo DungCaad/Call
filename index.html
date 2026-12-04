@@ -14,7 +14,10 @@
     .login h1 { margin: 0 0 8px; color: #1a73e8; font-size: 22px; }
     .login p { line-height: 1.5; color: #5f6368; }
     .captcha { display: flex; justify-content: center; min-height: 78px; margin: 14px 0; }
-    #googleLoginButton { display: flex; justify-content: center; min-height: 42px; }
+    .login-form { display: grid; gap: 9px; margin: 14px auto 0; max-width: 320px; }
+    .login-form input { width: 100%; padding: 10px 12px; border: 1px solid #dadce0; border-radius: 8px; font-size: 15px; }
+    .login-form button { padding: 10px 12px; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; font-weight: 700; cursor: pointer; }
+    .login-form button:disabled { opacity: .6; cursor: wait; }
     .login[hidden], .header[hidden], .viewer[hidden], .user-admin[hidden] { display: none; }
     .error { min-height: 22px; margin-top: 12px; color: #b3261e; font-size: 14px; }
     .privacy-link { display: inline-block; margin-top: 12px; color: #1a73e8; font-size: 13px; }
@@ -67,9 +70,13 @@
 <body>
   <section class="login" id="loginPanel">
     <h1>Đăng nhập để gọi điện</h1>
-    <p>Ứng dụng dùng để xem danh sách sinh viên được cấp quyền, gọi nhắc nhở, đánh dấu kết quả và ghi chú cuộc gọi. Hoàn thành CAPTCHA rồi đăng nhập bằng Gmail đã được quản trị viên cấp quyền.</p>
+    <p>Ứng dụng dùng để xem danh sách sinh viên được cấp quyền, gọi nhắc nhở, đánh dấu kết quả và ghi chú cuộc gọi. Hoàn thành CAPTCHA rồi đăng nhập bằng tài khoản và mật khẩu được cấp.</p>
     <div id="captchaWidget" class="captcha"></div>
-    <div id="googleLoginButton" hidden></div>
+    <form class="login-form" id="loginForm" hidden>
+      <input id="username" type="text" placeholder="Tài khoản" autocomplete="username" autocapitalize="none" required maxlength="64">
+      <input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required maxlength="256">
+      <button type="submit">Đăng nhập</button>
+    </form>
     <div class="error" id="loginError" role="alert"></div>
     <a class="privacy-link" href="privacy.html">Chính sách quyền riêng tư</a>
   </section>
@@ -85,16 +92,10 @@
     <div class="counter" id="counter"></div>
   </header>
   <section class="user-admin" id="userAdminPanel" hidden>
-    <div class="admin-title"><h3>Quản lý tài khoản</h3><button class="link-button" id="closeUserAdmin" type="button">Đóng</button></div>
-    <form class="user-form" id="userForm">
-      <input class="full" id="userEmail" type="email" placeholder="Email Google" required>
-      <input id="userId" type="text" placeholder="Mã user" maxlength="64" required>
-      <select id="userRole"><option value="user">User</option><option value="admin">Admin</option></select>
-      <label class="full"><input id="userActive" type="checkbox" checked> Được phép đăng nhập</label>
-      <button class="admin-submit full" type="submit">Thêm / cập nhật user</button>
-    </form>
+    <div class="admin-title"><h3>Tài khoản trong Sheet</h3><button class="link-button" id="closeUserAdmin" type="button">Đóng</button></div>
+    <p>Thêm, sửa hoặc khóa tài khoản trực tiếp trong tab <b>TaiKhoan</b> của Google Sheet. Cột mật khẩu lưu mã hash tạo từ công cụ mã hóa mật khẩu.</p>
     <div class="error" id="adminError" role="alert"></div>
-    <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Email</th><th>Mã</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead><tbody id="userTableBody"></tbody></table></div>
+    <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Tài khoản</th><th>Mã</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
   </section>
   <main class="viewer" id="viewer" hidden>
     <button class="nav-btn" id="prevBtn" type="button" title="Sinh viên trước" aria-label="Sinh viên trước">◀</button>
