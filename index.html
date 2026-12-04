@@ -178,12 +178,15 @@
       .viewer > .nav-btn { position: absolute; z-index: 2; top: calc(50% - 21px); width: 42px; height: 42px; }
       .viewer > #prevBtn { left: 12px; }
       .viewer > #nextBtn { right: 12px; }
-      .card { display: grid; width: 100%; height: 100%; grid-template-columns: minmax(0, 1fr) 190px; align-items: stretch; justify-content: initial; gap: 14px; padding-right: 64px; padding-left: 64px; }
-      .student-content { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(220px, .9fr); align-items: stretch; gap: 14px; overflow: hidden; }
-      .student-info { min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
-      .edit-note-group { display: flex; min-width: 0; flex-direction: column; margin: 0; }
+      .card { display: grid; width: 100%; height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; justify-content: initial; gap: 10px 16px; padding: 14px 64px; }
+      .student-content { display: contents; }
+      .student-info { grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+      .edit-note-group { grid-column: 2; grid-row: 1 / span 2; display: flex; min-width: 0; flex-direction: column; margin: 0; }
       .edit-note-label { font-size: 12px; }
       .note-input { flex: 1 1 auto; height: auto; min-height: 100px; }
+      .actions { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: end; gap: 8px; margin-top: 4px; }
+      .btn-call, .btn-check { display: flex; min-height: 50px; align-items: center; justify-content: center; }
+      .btn-check { line-height: 1.25; }
     }
   </style>
 </head>
