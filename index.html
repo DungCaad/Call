@@ -17,6 +17,8 @@
     .login-form { display: grid; gap: 9px; margin: 14px auto 0; max-width: 320px; }
     .login-form[hidden] { display: none; }
     .login-form input { width: 100%; padding: 10px 12px; border: 1px solid #dadce0; border-radius: 8px; font-size: 15px; }
+    .remember-login { display: flex; align-items: center; gap: 8px; color: #5f6368; text-align: left; font-size: 13px; }
+    .remember-login input { width: auto; margin: 0; }
     .login-form button { padding: 10px 12px; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; font-weight: 700; cursor: pointer; }
     .login-form button:disabled { opacity: .6; cursor: not-allowed; }
     .login[hidden], .header[hidden], .viewer[hidden], .user-admin[hidden] { display: none; }
@@ -80,6 +82,7 @@
     <form class="login-form" id="loginForm">
       <input id="username" type="text" placeholder="Tài khoản" autocomplete="username" autocapitalize="none" required maxlength="64">
       <input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required maxlength="256">
+      <label class="remember-login"><input id="rememberLogin" type="checkbox" checked> Ghi nhớ đăng nhập trên thiết bị này (30 ngày)</label>
       <div id="captchaWidget" class="captcha"></div>
       <button id="loginSubmit" type="submit" disabled>Đăng nhập</button>
     </form>

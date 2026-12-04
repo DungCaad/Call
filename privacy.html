@@ -30,13 +30,14 @@
       <li>Tên tài khoản và mật khẩu được người dùng nhập để đăng nhập. Worker xác minh mật khẩu với mã băm PBKDF2 trong tab TaiKhoan; mật khẩu rõ không được lưu trong Google Sheet.</li>
       <li>Dữ liệu sinh viên như mã sinh viên, họ tên, số điện thoại, nội dung cần nhắc và ghi chú nguồn được đọc từ Google Sheet. Máy chủ chỉ trả về những dòng tài khoản đó được phép xem.</li>
       <li>Tên tài khoản, mã user, vai trò, trạng thái và mã băm mật khẩu được lưu trong tab TaiKhoan của Google Sheet.</li>
-      <li>Trạng thái đã gọi và ghi chú cuộc gọi do người dùng nhập được lưu trong bộ nhớ cục bộ của trình duyệt hiện tại, theo mã người dùng; các dữ liệu này không tự đồng bộ sang thiết bị khác.</li>
+      <li>Nếu chọn “Ghi nhớ đăng nhập”, mã phiên đăng nhập được lưu trong trình duyệt trên thiết bị hiện tại tối đa 30 ngày; không lưu mật khẩu vào trình duyệt. Bấm “Đăng xuất” để xóa phiên đã lưu.</li>
+      <li>Trạng thái đã gọi được lưu cục bộ theo mã người dùng. Ghi chú cuộc gọi được gửi vào cột “Ghi chú cuộc gọi” trong Google Sheet sau khi lưu thành công.</li>
     </ul>
 
     <h2>Cách dữ liệu được sử dụng và lưu trữ</h2>
-    <p>Dữ liệu chỉ được xử lý để xác thực người dùng, áp dụng quyền truy cập và hiển thị thông tin cần thiết cho việc nhắc nhở sinh viên. Google Sheets được đọc bởi Cloudflare Worker bằng tài khoản dịch vụ; khóa truy cập được lưu trong cấu hình bí mật của Worker. Mật khẩu được băm trước khi lưu trong Sheet.</p>
+    <p>Dữ liệu chỉ được xử lý để xác thực người dùng, áp dụng quyền truy cập và hiển thị thông tin cần thiết cho việc nhắc nhở sinh viên. Google Sheets được truy cập bởi Cloudflare Worker bằng tài khoản dịch vụ; khóa truy cập được lưu trong cấu hình bí mật của Worker.</p>
     <p>Ứng dụng không ghi âm cuộc gọi và không đọc nhật ký cuộc gọi. Nút gọi mở ứng dụng điện thoại trên thiết bị của người dùng; cước gọi, nếu có, do nhà mạng hoặc dịch vụ điện thoại áp dụng.</p>
-    <p>Ghi chú và trạng thái cuộc gọi còn trên thiết bị cho đến khi người dùng xóa dữ liệu trang web của trình duyệt. Quản trị viên cập nhật hoặc vô hiệu hóa tài khoản trong tab TaiKhoan. Dữ liệu sinh viên và quyền truy cập được quản lý trong Google Sheet.</p>
+    <p>Trạng thái gọi còn trên thiết bị cho đến khi người dùng xóa dữ liệu trang web của trình duyệt. Ghi chú cuộc gọi được lưu trong Google Sheet. Quản trị viên cập nhật hoặc vô hiệu hóa tài khoản trong tab TaiKhoan. Dữ liệu sinh viên và quyền truy cập được quản lý trong Google Sheet.</p>
 
     <h2>Dịch vụ bên thứ ba</h2>
     <p>Ứng dụng sử dụng Google Sheets API để đọc dữ liệu được cấp quyền, Google reCAPTCHA để hạn chế truy cập tự động, GitHub Pages để lưu trữ giao diện và Cloudflare Workers để xác minh yêu cầu, lọc dữ liệu. Các dịch vụ này xử lý dữ liệu theo chính sách riêng của nhà cung cấp.</p>

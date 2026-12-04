@@ -19,6 +19,7 @@ let saveTimer;
 let noteSaveQueue = Promise.resolve();
 
 const userStorageKey = (type, userId) => `call_${type}_v3_${encodeURIComponent(userId)}`;
+const rememberedSessionKey = 'call_remembered_session_v1';
 
 function readStorage(key) {
   try { return JSON.parse(localStorage.getItem(key) || '{}'); }
@@ -81,7 +82,9 @@ async function workerRequest(path, payload) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = errorMessages[result.error] || result.detail || `Worker báo lỗi (${response.status}).`;
-    throw new Error(message);
+    const error = new Error(message);
+    error.code = result.error || '';
+    throw error;
   }
   return result;
 }
@@ -119,37 +122,74 @@ async function handlePasswordLogin(event) {
   const username = document.getElementById('username').value.trim();
   const passwordInput = document.getElementById('password');
   const password = passwordInput.value;
+  const rememberMe = document.getElementById('rememberLogin').checked;
   const submit = document.getElementById('loginSubmit');
+  try { localStorage.removeItem(rememberedSessionKey); } catch {}
   submit.disabled = true;
   try {
     showLoginError('Đang kiểm tra tài khoản...');
-    const login = await workerRequest('/api/login', { username, password, captchaTicket });
+    const login = await workerRequest('/api/login', { username, password, captchaTicket, rememberMe });
     passwordInput.value = '';
     currentSessionToken = login.sessionToken;
     const result = await workerRequest('/api/students', { sessionToken: currentSessionToken });
-    currentUser = result.user;
-    allStudents = Array.isArray(result.students) ? result.students : [];
-    users = Array.isArray(result.users) ? result.users : [];
-    localCalled = readStorage(userStorageKey('called', currentUser.user_id));
-    localNotes = readStorage(userStorageKey('notes', currentUser.user_id));
-    for (const student of allStudents) {
-      if (localCalled[student.student_id] === undefined && student.called) localCalled[student.student_id] = true;
+    let rememberSaved = true;
+    if (rememberMe) {
+      try { localStorage.setItem(rememberedSessionKey, currentSessionToken); }
+      catch { rememberSaved = false; }
     }
-    writeStorage();
-    document.getElementById('accountLabel').textContent = `${currentUser.username} · ${currentUser.user_id} · ${currentUser.role}`;
-    document.getElementById('manageUsersButton').hidden = currentUser.role !== 'admin';
-    document.getElementById('loginPanel').hidden = true;
-    document.getElementById('appHeader').hidden = false;
-    document.getElementById('viewer').hidden = false;
-    document.getElementById('loginError').textContent = '';
-    setStatus('');
-    applyFilters();
+    showDashboard(result);
+    if (rememberMe && !rememberSaved) showLoginError('Đăng nhập được nhưng trình duyệt không cho lưu phiên trên thiết bị này.');
   } catch (error) {
     currentSessionToken = '';
     passwordInput.value = '';
     showLoginError(error.message);
   } finally {
     submit.disabled = !captchaTicket;
+  }
+}
+
+function showDashboard(result) {
+  currentUser = result.user;
+  allStudents = Array.isArray(result.students) ? result.students : [];
+  users = Array.isArray(result.users) ? result.users : [];
+  localCalled = readStorage(userStorageKey('called', currentUser.user_id));
+  localNotes = readStorage(userStorageKey('notes', currentUser.user_id));
+  for (const student of allStudents) {
+    if (localCalled[student.student_id] === undefined && student.called) localCalled[student.student_id] = true;
+  }
+  writeStorage();
+  document.getElementById('accountLabel').textContent = `${currentUser.username} · ${currentUser.user_id} · ${currentUser.role}`;
+  document.getElementById('manageUsersButton').hidden = currentUser.role !== 'admin';
+  document.getElementById('loginPanel').hidden = true;
+  document.getElementById('appHeader').hidden = false;
+  document.getElementById('viewer').hidden = false;
+  document.getElementById('loginError').textContent = '';
+  setStatus('');
+  applyFilters();
+}
+
+async function restoreRememberedSession() {
+  let rememberedToken = '';
+  try { rememberedToken = localStorage.getItem(rememberedSessionKey) || ''; }
+  catch { return; }
+  if (!rememberedToken) return;
+
+  document.getElementById('loginSubmit').disabled = true;
+  showLoginError('Đang khôi phục phiên đăng nhập...');
+  try {
+    currentSessionToken = rememberedToken;
+    const result = await workerRequest('/api/students', { sessionToken: currentSessionToken });
+    showDashboard(result);
+  } catch (error) {
+    currentSessionToken = '';
+    if (error.code === 'login_session_expired') {
+      localStorage.removeItem(rememberedSessionKey);
+      showLoginError('Phiên đã hết hạn. Hãy đăng nhập lại và xác nhận CAPTCHA.');
+    } else {
+      showLoginError(`Chưa khôi phục được phiên: ${error.message}`);
+    }
+  } finally {
+    document.getElementById('loginSubmit').disabled = !captchaTicket;
   }
 }
 
@@ -273,6 +313,7 @@ function move(offset) {
 }
 
 function logout() {
+  try { localStorage.removeItem(rememberedSessionKey); } catch {}
   currentUser = null;
   currentSessionToken = '';
   captchaTicket = '';
@@ -313,6 +354,7 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
 document.getElementById('search').addEventListener('input', applyFilters);
 document.getElementById('prevBtn').addEventListener('click', () => move(-1));
 document.getElementById('nextBtn').addEventListener('click', () => move(1));
+restoreRememberedSession();
 document.addEventListener('keydown', event => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
   if (event.key === 'ArrowLeft') move(-1);

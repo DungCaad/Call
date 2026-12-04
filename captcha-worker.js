@@ -225,11 +225,11 @@ async function verifyPassword(password, storedPassword) {
   }
 }
 
-async function makeSessionToken(account, env) {
+async function makeSessionToken(account, env, rememberMe = false) {
   const now = Math.floor(Date.now() / 1000);
   const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
     type: "session", username: account.username, user_id: account.user_id, role: account.role,
-    iat: now, exp: now + 28800
+    iat: now, exp: now + (rememberMe ? 30 * 24 * 60 * 60 : 8 * 60 * 60)
   })));
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(env.CAPTCHA_TICKET_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
@@ -379,7 +379,7 @@ async function routeRequest(request, env) {
         return reply({ error: "invalid_credentials" }, 401, origin);
       }
       return reply({
-        sessionToken: await makeSessionToken(account, env),
+        sessionToken: await makeSessionToken(account, env, payload.rememberMe === true),
         user: publicAccount(account)
       }, 200, origin);
     }
