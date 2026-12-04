@@ -2,7 +2,7 @@
 const CONFIG = {
   googleClientId: '170091411499-va2nbnjltiq4d6rlirdhga5ehek168rp.apps.googleusercontent.com',
   workerUrl: 'https://call-backend.0116476089dung.workers.dev',
-  recaptchaSiteKey: '6Lfd0D4uAAAAAHnblW0Llyh1tMSoAwksY-PvvI3r'
+  recaptchaSiteKey: '6LfEzj4uAAAAAPfWSZ83mZh6H1O40f3OPqG4tDVB'
 };
 
 let currentUser = null;
@@ -123,7 +123,7 @@ async function onCaptchaSolved(token) {
     initializeGoogleButton();
   } catch (error) {
     showLoginError(error.message);
-    if (window.grecaptcha?.enterprise && recaptchaWidgetId !== null) grecaptcha.enterprise.reset(recaptchaWidgetId);
+    if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
   }
 }
 
@@ -325,7 +325,7 @@ function logout() {
   document.getElementById('googleLoginButton').hidden = true;
   document.getElementById('googleLoginButton').replaceChildren();
   document.getElementById('manageUsersButton').hidden = true;
-  if (window.grecaptcha?.enterprise && recaptchaWidgetId !== null) grecaptcha.enterprise.reset(recaptchaWidgetId);
+  if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
   onCaptchaExpired();
 }
 
@@ -360,12 +360,12 @@ document.addEventListener('keydown', event => {
 });
 
 if (CONFIG.recaptchaSiteKey) {
-  loadExternalScript('https://www.google.com/recaptcha/enterprise.js?render=explicit&hl=vi', () => {
+  loadExternalScript('https://www.google.com/recaptcha/api.js?render=explicit&hl=vi', () => {
     try {
-      if (!window.grecaptcha?.enterprise || typeof grecaptcha.enterprise.render !== 'function') {
+      if (!window.grecaptcha || typeof grecaptcha.render !== 'function') {
         throw new Error('Google reCAPTCHA chưa sẵn sàng.');
       }
-      recaptchaWidgetId = grecaptcha.enterprise.render('captchaWidget', {
+      recaptchaWidgetId = grecaptcha.render('captchaWidget', {
         sitekey: CONFIG.recaptchaSiteKey,
         callback: onCaptchaSolved,
         'expired-callback': onCaptchaExpired,
