@@ -16,6 +16,7 @@ let localNotes = {};
 let currentIndex = 0;
 let filterMode = 'all';
 let saveTimer;
+let noteSaveQueue = Promise.resolve();
 
 const userStorageKey = (type, userId) => `call_${type}_v3_${encodeURIComponent(userId)}`;
 
@@ -63,6 +64,9 @@ const errorMessages = {
   captcha_expired: 'Phiên CAPTCHA đã hết hạn. Hãy tải lại trang và xác nhận CAPTCHA lại.',
   captcha_failed: 'CAPTCHA chưa hợp lệ. Hãy xác nhận lại.',
   sheet_missing_access_column: 'Sheet sinh viên cần có cột “Quyền truy cập” với giá trị là mảng JSON user_id.',
+  sheet_missing_call_note_column: 'Sheet sinh viên cần có cột “Ghi chú cuộc gọi” để lưu ghi chú.',
+  student_not_accessible: 'Bạn không được cấp quyền ghi chú hồ sơ này.',
+  invalid_call_note: 'Ghi chú không hợp lệ hoặc vượt quá giới hạn 5.000 ký tự.',
   student_sheet_empty: 'Tab sinh viên đang trống. Hãy thêm hàng tiêu đề và dữ liệu sinh viên vào Google Sheet.'
 };
 
@@ -217,8 +221,8 @@ function renderCurrent() {
       <div class="note-box">Cần nhắc: ${escapeHtml(student.reminder)}</div>
       ${student.source_note ? `<div class="extra-note">Ghi chú: ${escapeHtml(student.source_note)}</div>` : ''}
       <div class="edit-note-group">
-        <div class="edit-note-label"><span>Ghi chú cuộc gọi:</span><span class="save-badge" id="saveBadge">✓ Đã lưu</span></div>
-        <textarea class="note-input" id="callNote" placeholder="Nhập ghi chú...">${escapeHtml(localNotes[student.student_id] ?? student.source_note)}</textarea>
+        <div class="edit-note-label"><span>Ghi chú cuộc gọi:</span><span class="save-badge" id="saveBadge">Chưa chỉnh sửa</span></div>
+        <textarea class="note-input" id="callNote" placeholder="Nhập ghi chú...">${escapeHtml(localNotes[student.student_id] ?? student.call_note ?? '')}</textarea>
       </div>
     </div>
     <div class="actions">
@@ -229,11 +233,24 @@ function renderCurrent() {
   next.disabled = currentIndex === filteredStudents.length - 1;
   document.getElementById('callNote').addEventListener('input', event => {
     localNotes[student.student_id] = event.target.value;
+    const badge = document.getElementById('saveBadge');
+    if (badge) badge.textContent = 'Đang lưu…';
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
+    saveTimer = setTimeout(async () => {
       writeStorage();
-      const badge = document.getElementById('saveBadge');
-      if (badge) { badge.style.opacity = '1'; setTimeout(() => { badge.style.opacity = '0'; }, 1200); }
+      try {
+        const requestNote = () => workerRequest('/api/notes', {
+          sessionToken: currentSessionToken,
+          studentId: student.student_id,
+          note: event.target.value
+        });
+        noteSaveQueue = noteSaveQueue.catch(() => {}).then(requestNote);
+        await noteSaveQueue;
+        if (badge) badge.textContent = '✓ Đã lưu lên Sheet';
+      } catch (error) {
+        if (badge) badge.textContent = 'Lỗi đồng bộ Sheet';
+        setStatus(`Ghi chú chưa lưu lên Sheet: ${error.message}`, true);
+      }
     }, 250);
   });
   document.getElementById('callLink').addEventListener('click', () => {

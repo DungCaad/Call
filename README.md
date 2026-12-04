@@ -12,7 +12,7 @@ Worker đọc tab có `gid` đặt trong `STUDENTS_GID` (mặc định `0`). Hà
 
 `Đã gọi`, `link gọi`, `Mã SV`, `Họ và tên lót`, `Tên`, `Điện thoại di động`, `Cơ sở`, `CCAV`, `CCTH`, `NCKH`, `Số nội dung phải đạt`, `Số nội dung còn thiếu`, `Nội dung cần nhắc nhở`, `Kiểm tra dữ liệu`, `Ghi chú`.
 
-Để giữ nguyên thứ tự CSV, thêm cột `Quyền truy cập` sau `Ghi chú`. Cột này chứa mảng JSON các mã user, ví dụ `["user_001","user_002"]`. Chỉ user có mã nằm trong mảng mới thấy dòng đó; admin thấy mọi dòng. Nếu cột chưa có hoặc ô quyền để trống, user vẫn vào được trang gọi nhưng không thấy hồ sơ nào; admin vẫn thấy hồ sơ. Ứng dụng tìm dữ liệu theo tên cột nên vị trí cột quyền có thể thay đổi.
+Để giữ nguyên thứ tự CSV, thêm cột `Quyền truy cập` sau `Ghi chú`, sau đó thêm `Ghi chú cuộc gọi`. Cột `Quyền truy cập` chứa mảng JSON các mã user, ví dụ `["user_001","user_002"]`. Chỉ user có mã nằm trong mảng mới thấy dòng đó; admin thấy mọi dòng. Nếu ô quyền để trống, user vẫn đăng nhập được nhưng không thấy hồ sơ nào. Ghi chú cuộc gọi được đồng bộ vào cột `Ghi chú cuộc gọi` sau khi ngừng gõ khoảng một giây. Ứng dụng tìm dữ liệu theo tên cột nên vị trí cột quyền có thể thay đổi.
 
 ### Tab tài khoản `TaiKhoan`
 
@@ -33,7 +33,7 @@ Người dùng đăng nhập bằng `username` và mật khẩu. Tab `TaiKhoan` 
 
 ## Cấu hình Google, CAPTCHA và Cloudflare Worker
 
-1. Bật Google Sheets API, tạo service account và chia sẻ spreadsheet cho email service account với quyền Viewer.
+1. Bật Google Sheets API, tạo service account và chia sẻ spreadsheet cho email service account với quyền Editor để ghi chú cuộc gọi được đồng bộ.
 2. Tạo reCAPTCHA v2 Checkbox cho hostname GitHub Pages, ví dụ `dungcaad.github.io`. Site key công khai được đặt trong `app.js`; secret key chỉ đặt trong Worker.
 3. Đưa nội dung `captcha-worker.js` lên Cloudflare Worker.
 4. Đặt các Worker Variables:

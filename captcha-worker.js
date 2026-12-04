@@ -1,4 +1,4 @@
-const STUDENT_SCOPE = "https://www.googleapis.com/auth/spreadsheets.readonly";
+const STUDENT_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
 
@@ -126,6 +126,16 @@ async function getServiceAccountToken(env) {
 
 async function sheetsGet(url, accessToken) {
   const response = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!response.ok) throw new Error(`Google Sheets API returned ${response.status}`);
+  return response.json();
+}
+
+async function sheetsPut(url, accessToken, body) {
+  const response = await fetch(url, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
   if (!response.ok) throw new Error(`Google Sheets API returned ${response.status}`);
   return response.json();
 }
@@ -268,17 +278,18 @@ async function getAuthorizedStudents(account, env) {
   const missing = required.filter(header => indexes[header.toLowerCase()] === undefined);
   if (missing.length) throw new Error(`Student sheet missing columns: ${missing.join(", ")}`);
   const adminsSeeAll = account.role === "admin";
-  return rows.slice(1).filter(row => {
+  return rows.slice(1).map((row, index) => ({ row, sheetRow: index + 2 })).filter(({ row }) => {
     const studentId = getCell(row, indexes, "Mã SV");
     const phone = getCell(row, indexes, "Điện thoại di động");
     if (!studentId || !phone) return false;
     return adminsSeeAll || parseAccessIds(getCell(row, indexes, "Quyền truy cập")).includes(account.user_id);
-  }).map(row => {
+  }).map(({ row, sheetRow }) => {
     let phone = getCell(row, indexes, "Điện thoại di động").replace(/\D/g, "");
     if (phone && !phone.startsWith("0")) phone = `0${phone}`;
     const callLink = getCell(row, indexes, "link gọi");
     return {
       student_id: getCell(row, indexes, "Mã SV"),
+      sheet_row: sheetRow,
       full_name: [getCell(row, indexes, "Họ và tên lót"), getCell(row, indexes, "Tên")].filter(Boolean).join(" "),
       phone,
       call_link: callLink,
@@ -291,9 +302,45 @@ async function getAuthorizedStudents(account, env) {
       reminder: getCell(row, indexes, "Nội dung cần nhắc nhở") || "Không có",
       data_check: getCell(row, indexes, "Kiểm tra dữ liệu"),
       source_note: getCell(row, indexes, "Ghi chú"),
+      call_note: getCell(row, indexes, "Ghi chú cuộc gọi"),
       called: getCell(row, indexes, "Đã gọi").toUpperCase() === "TRUE"
     };
   });
+}
+
+async function saveCallNote(account, studentId, note, env) {
+  const cleanedStudentId = String(studentId || "").trim();
+  const cleanedNote = String(note ?? "");
+  if (!cleanedStudentId || cleanedStudentId.length > 128 || cleanedNote.length > 5000) {
+    throw new Error("Invalid call note");
+  }
+
+  const students = await getAuthorizedStudents(account, env);
+  const student = students.find(item => item.student_id === cleanedStudentId);
+  if (!student) throw new Error("Student is not accessible to this account");
+
+  const serviceToken = await getServiceAccountToken(env);
+  const rows = await readSheetRows(env.STUDENTS_GID || "0", env, serviceToken);
+  const indexes = headerIndexes(rows[0]);
+  const noteColumn = indexes["ghi chú cuộc gọi"];
+  if (noteColumn === undefined) throw new Error("Student sheet missing call note column");
+
+  const metadata = await sheetsGet(
+    `${GOOGLE_SHEETS_API}${encodeURIComponent(env.GOOGLE_SHEET_ID)}?fields=sheets.properties(sheetId,title)`, serviceToken
+  );
+  const sheet = (metadata.sheets || []).map(item => item.properties).find(item => item.sheetId === Number(env.STUDENTS_GID || "0"));
+  if (!sheet) throw new Error(`Sheet tab gid=${env.STUDENTS_GID || "0"} was not found`);
+  let columnName = "";
+  for (let value = noteColumn + 1; value > 0; value = Math.floor((value - 1) / 26)) {
+    columnName = String.fromCharCode(65 + ((value - 1) % 26)) + columnName;
+  }
+  const range = `'${sheet.title.replace(/'/g, "''")}'!${columnName}${student.sheet_row}`;
+  await sheetsPut(
+    `${GOOGLE_SHEETS_API}${encodeURIComponent(env.GOOGLE_SHEET_ID)}/values/${encodeURIComponent(range)}?valueInputOption=RAW`,
+    serviceToken,
+    { range, majorDimension: "ROWS", values: [[cleanedNote]] }
+  );
+  return { saved: true };
 }
 
 async function routeRequest(request, env) {
@@ -347,6 +394,12 @@ async function routeRequest(request, env) {
       }, 200, origin);
     }
 
+    if (path.endsWith("/api/notes")) {
+      const { account } = await authenticateRequest(payload, env);
+      const result = await saveCallNote(account, payload.studentId, payload.note, env);
+      return reply(result, 200, origin);
+    }
+
     return reply({ error: "not_found" }, 404, origin);
   } catch (error) {
     const message = String(error?.message || "request_failed");
@@ -357,7 +410,10 @@ async function routeRequest(request, env) {
       return reply({ error: "account_sheet_not_initialized", detail: message }, 503, origin);
     }
     if (message.includes("Sheet tab is empty")) return reply({ error: "student_sheet_empty" }, 503, origin);
+    if (message.includes("missing call note column")) return reply({ error: "sheet_missing_call_note_column" }, 503, origin);
     if (message.includes("missing columns")) return reply({ error: "sheet_missing_access_column", detail: message }, 503, origin);
+    if (message.includes("Student is not accessible")) return reply({ error: "student_not_accessible" }, 403, origin);
+    if (message.includes("Invalid call note")) return reply({ error: "invalid_call_note" }, 400, origin);
     return reply({ error: "request_failed", detail: message }, 502, origin);
   }
 }
