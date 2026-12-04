@@ -2,7 +2,7 @@
 const CONFIG = {
   googleClientId: '170091411499-va2nbnjltiq4d6rlirdhga5ehek168rp.apps.googleusercontent.com',
   workerUrl: '',
-  recaptchaSiteKey: ''
+  recaptchaSiteKey: '6LfEzj4uAAAAAPfWSZ83mZh6H1O40f3OPqG4tDVB'
 };
 
 let currentUser = null;
