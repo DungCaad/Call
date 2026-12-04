@@ -1,7 +1,7 @@
 // Chỉ gồm giá trị công khai; không đặt secret Google hoặc CAPTCHA ở đây.
 const CONFIG = {
   googleClientId: '170091411499-va2nbnjltiq4d6rlirdhga5ehek168rp.apps.googleusercontent.com',
-  workerUrl: '',
+  workerUrl: 'https://call-backend.0116476089dung.workers.dev',
   recaptchaSiteKey: '6Lfd0D4uAAAAAHnblW0Llyh1tMSoAwksY-PvvI3r'
 };
 
