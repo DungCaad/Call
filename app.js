@@ -17,6 +17,7 @@ let currentIndex = 0;
 let filterMode = 'all';
 let saveTimer;
 let noteSaveQueue = Promise.resolve();
+let currentPage = 'home';
 
 const userStorageKey = (type, userId) => `call_${type}_v3_${encodeURIComponent(userId)}`;
 const rememberedSessionKey = 'call_remembered_session_v1';
@@ -159,13 +160,43 @@ function showDashboard(result) {
   }
   writeStorage();
   document.getElementById('accountLabel').textContent = `${currentUser.username} · ${currentUser.user_id} · ${currentUser.role}`;
-  document.getElementById('manageUsersButton').hidden = currentUser.role !== 'admin';
   document.getElementById('loginPanel').hidden = true;
-  document.getElementById('appHeader').hidden = false;
-  document.getElementById('viewer').hidden = false;
+  document.getElementById('accountHeader').hidden = false;
+  document.getElementById('appNav').hidden = false;
+  document.getElementById('userPageTab').hidden = currentUser.role !== 'admin';
+  document.getElementById('homeUserButton').hidden = currentUser.role !== 'admin';
+  document.getElementById('userStat').hidden = currentUser.role !== 'admin';
+  document.getElementById('homeWelcome').textContent = `Xin chào ${currentUser.username}. Đây là tổng quan hồ sơ và cuộc gọi của bạn.`;
+  updateHomeSummary();
   document.getElementById('loginError').textContent = '';
   setStatus('');
   applyFilters();
+  showPage('home');
+}
+
+function updateHomeSummary() {
+  const calledCount = allStudents.filter(student => Boolean(localCalled[student.student_id])).length;
+  document.getElementById('studentTotal').textContent = String(allStudents.length);
+  document.getElementById('calledTotal').textContent = String(calledCount);
+  document.getElementById('remainingTotal').textContent = String(Math.max(0, allStudents.length - calledCount));
+  document.getElementById('accountTotal').textContent = String(users.length);
+}
+
+function showPage(page) {
+  if (!currentUser) return;
+  const allowedPage = page === 'user' && currentUser.role !== 'admin' ? 'home' : page;
+  currentPage = ['home', 'call', 'user'].includes(allowedPage) ? allowedPage : 'home';
+  document.getElementById('homePage').hidden = currentPage !== 'home';
+  document.getElementById('callHeader').hidden = currentPage !== 'call';
+  document.getElementById('viewer').hidden = currentPage !== 'call';
+  document.getElementById('status').hidden = currentPage !== 'call' || !document.getElementById('status').textContent;
+  document.getElementById('userAdminPanel').hidden = currentPage !== 'user' || currentUser.role !== 'admin';
+  document.querySelectorAll('[data-page]').forEach(button => {
+    const active = button.dataset.page === currentPage;
+    button.setAttribute('aria-current', active ? 'page' : 'false');
+  });
+  if (currentPage === 'user') updateUserTable();
+  if (currentPage === 'home') updateHomeSummary();
 }
 
 async function restoreRememberedSession() {
@@ -320,12 +351,14 @@ function logout() {
   users = [];
   allStudents = [];
   filteredStudents = [];
-  document.getElementById('appHeader').hidden = true;
+  document.getElementById('appNav').hidden = true;
+  document.getElementById('accountHeader').hidden = true;
+  document.getElementById('callHeader').hidden = true;
+  document.getElementById('homePage').hidden = true;
   document.getElementById('viewer').hidden = true;
   document.getElementById('userAdminPanel').hidden = true;
   document.getElementById('loginPanel').hidden = false;
   document.getElementById('password').value = '';
-  document.getElementById('manageUsersButton').hidden = true;
   if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
   onCaptchaExpired();
 }
@@ -341,14 +374,8 @@ function loadExternalScript(source, onLoad, onError) {
 }
 
 document.getElementById('logoutButton').addEventListener('click', logout);
-document.getElementById('manageUsersButton').addEventListener('click', () => {
-  const panel = document.getElementById('userAdminPanel');
-  panel.hidden = !panel.hidden;
-  if (!panel.hidden) updateUserTable();
-});
-document.getElementById('closeUserAdmin').addEventListener('click', () => {
-  document.getElementById('userAdminPanel').hidden = true;
-});
+document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
+document.querySelectorAll('[data-open-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.openPage)));
 document.getElementById('loginForm').addEventListener('submit', handlePasswordLogin);
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.filter)));
 document.getElementById('search').addEventListener('input', applyFilters);
