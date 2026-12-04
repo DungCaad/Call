@@ -145,6 +145,28 @@
       .access-copy-status { min-height: 15px; margin-top: 3px; font-size: 10px; }
       .login-form input, .user-form input, .user-form select { font-size: 16px; }
     }
+    @media (min-width: 561px) {
+      .app-account, .app-nav, .home-page, .user-admin, .call-page { width: min(100% - 48px, 1120px); }
+      .call-page { flex: 1 1 auto; height: calc(100dvh - 145px); max-height: none; overflow: hidden; padding: 16px 22px 18px; }
+      .header { padding: 0 0 12px; }
+      .header h2 { margin-bottom: 10px; font-size: 22px; }
+      .filter-bar { margin-top: 10px; }
+      .counter { margin: 8px 0 5px; font-size: 15px; }
+      .viewer { flex: 1 1 auto; height: auto; min-height: 0; gap: 16px; padding: 0; }
+      .nav-btn { width: 52px; }
+      .card { padding: 20px 28px; }
+      .student-content { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
+      .student-meta { gap: 6px 12px; }
+      .student-meta div { padding: 7px 9px; }
+      .student-meta dt { font-size: 12px; }
+      .student-meta dd { font-size: 14px; }
+      .name { font-size: 26px; }
+      .phone { font-size: 20px; }
+      .note-input { height: 110px; }
+      .actions { gap: 10px; }
+      .btn-call { padding: 14px; font-size: 19px; }
+      .btn-check { padding: 11px; font-size: 15px; }
+    }
   </style>
 </head>
 <body>
