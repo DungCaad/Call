@@ -7,7 +7,7 @@
   <title>Gọi nhắc nhở sinh viên</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; min-height: 100%; margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #222; }
+    html, body { width: 100%; min-height: 100%; margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f0f2f5; color: #222; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
     button, input, textarea, select { font: inherit; }
     .login { width: min(100% - 32px, 430px); margin: auto; padding: 28px 24px; text-align: center; border-radius: 16px; background: #fff; box-shadow: 0 8px 28px #00000014; }
@@ -101,6 +101,7 @@
       .card { height: auto; min-height: 64dvh; overflow: visible; padding: 12px 2vw; }
       .student-content { overflow: visible; }
       .actions { margin-top: 12px; }
+      .login-form input, .user-form input, .user-form select { font-size: 16px; }
     }
   </style>
 </head>
