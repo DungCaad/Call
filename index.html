@@ -18,7 +18,7 @@
     .login-form[hidden] { display: none; }
     .login-form input { width: 100%; padding: 10px 12px; border: 1px solid #dadce0; border-radius: 8px; font-size: 15px; }
     .login-form button { padding: 10px 12px; border: 0; border-radius: 8px; background: #1a73e8; color: #fff; font-weight: 700; cursor: pointer; }
-    .login-form button:disabled { opacity: .6; cursor: wait; }
+    .login-form button:disabled { opacity: .6; cursor: not-allowed; }
     .login[hidden], .header[hidden], .viewer[hidden], .user-admin[hidden] { display: none; }
     .error { min-height: 22px; margin-top: 12px; color: #b3261e; font-size: 14px; }
     .privacy-link { display: inline-block; margin-top: 12px; color: #1a73e8; font-size: 13px; }
@@ -72,11 +72,11 @@
   <section class="login" id="loginPanel">
     <h1>Đăng nhập để gọi điện</h1>
     <p>Ứng dụng dùng để xem danh sách sinh viên được cấp quyền, gọi nhắc nhở, đánh dấu kết quả và ghi chú cuộc gọi. Hoàn thành CAPTCHA rồi đăng nhập bằng tài khoản và mật khẩu được cấp.</p>
-    <div id="captchaWidget" class="captcha"></div>
-    <form class="login-form" id="loginForm" hidden>
+    <form class="login-form" id="loginForm">
       <input id="username" type="text" placeholder="Tài khoản" autocomplete="username" autocapitalize="none" required maxlength="64">
       <input id="password" type="password" placeholder="Mật khẩu" autocomplete="current-password" required maxlength="256">
-      <button type="submit">Đăng nhập</button>
+      <div id="captchaWidget" class="captcha"></div>
+      <button id="loginSubmit" type="submit" disabled>Đăng nhập</button>
     </form>
     <div class="error" id="loginError" role="alert"></div>
     <a class="privacy-link" href="privacy.html">Chính sách quyền riêng tư</a>

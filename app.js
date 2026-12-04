@@ -84,23 +84,25 @@ async function workerRequest(path, payload) {
 
 async function onCaptchaSolved(token) {
   captchaTicket = '';
-  document.getElementById('loginForm').hidden = true;
+  const submit = document.getElementById('loginSubmit');
+  submit.disabled = true;
   showLoginError('Đang xác minh CAPTCHA...');
   try {
     const result = await workerRequest('/verify-captcha', { token });
     if (!result.success || !result.captchaTicket) throw new Error('Worker không xác nhận được CAPTCHA.');
     captchaTicket = result.captchaTicket;
     document.getElementById('loginError').textContent = 'CAPTCHA hợp lệ. Nhập tài khoản và mật khẩu.';
-    document.getElementById('loginForm').hidden = false;
+    submit.disabled = false;
   } catch (error) {
     showLoginError(error.message);
+    submit.disabled = true;
     if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
   }
 }
 
 function onCaptchaExpired() {
   captchaTicket = '';
-  document.getElementById('loginForm').hidden = true;
+  document.getElementById('loginSubmit').disabled = true;
   showLoginError('CAPTCHA hết hạn. Vui lòng xác nhận lại.');
 }
 
@@ -113,7 +115,7 @@ async function handlePasswordLogin(event) {
   const username = document.getElementById('username').value.trim();
   const passwordInput = document.getElementById('password');
   const password = passwordInput.value;
-  const submit = document.querySelector('#loginForm button[type="submit"]');
+  const submit = document.getElementById('loginSubmit');
   submit.disabled = true;
   try {
     showLoginError('Đang kiểm tra tài khoản...');
@@ -143,7 +145,7 @@ async function handlePasswordLogin(event) {
     passwordInput.value = '';
     showLoginError(error.message);
   } finally {
-    submit.disabled = false;
+    submit.disabled = !captchaTicket;
   }
 }
 
@@ -251,7 +253,6 @@ function logout() {
   document.getElementById('viewer').hidden = true;
   document.getElementById('userAdminPanel').hidden = true;
   document.getElementById('loginPanel').hidden = false;
-  document.getElementById('loginForm').hidden = true;
   document.getElementById('password').value = '';
   document.getElementById('manageUsersButton').hidden = true;
   if (window.grecaptcha && recaptchaWidgetId !== null) grecaptcha.reset(recaptchaWidgetId);
