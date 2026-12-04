@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#f0f2f5">
   <title>Gọi nhắc nhở sinh viên</title>
   <style>
@@ -100,15 +100,57 @@
     .access-copy-status { min-height: 22px; margin-top: 7px; color: #1a73e8; font-size: 14px; }
     @media (max-height: 620px) { .header { padding-top: 1dvh; } .viewer { flex-basis: 58dvh; } .note-input { height: 10dvh; } }
     @media (max-width: 560px) {
-      body { align-items: stretch; overflow-x: hidden; overflow-y: auto; }
-      .home-page, .user-admin, .call-page { max-height: none; overflow: visible; padding: 12px; }
-      .home-stats { gap: 8px; }
-      .call-page { display: flex; }
-      .viewer { flex: 0 0 auto; height: auto; min-height: 0; gap: 6px; }
-      .nav-btn { width: 38px; }
-      .card { height: auto; min-height: 64dvh; overflow: visible; padding: 12px 2vw; }
-      .student-content { overflow: visible; }
-      .actions { margin-top: 12px; }
+      html, body { width: 100%; height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+      body { align-items: stretch; }
+      .app-account { flex: 0 0 auto; margin: 4px auto; }
+      .app-nav { flex: 0 0 auto; margin-bottom: 6px; }
+      .home-page, .user-admin { flex: 1 1 auto; min-height: 0; max-height: none; overflow: hidden; margin-bottom: 8px; padding: 10px; }
+      .home-page h2, .user-admin h2 { margin-bottom: 4px; font-size: 19px; }
+      .home-subtitle, .user-description { margin-bottom: 7px; font-size: 12px; line-height: 1.3; }
+      .home-stats { gap: 6px; margin: 8px 0; }
+      .home-stat { padding: 8px; }
+      .home-stat strong { font-size: 20px; }
+      .home-stat span { font-size: 11px; }
+      .home-actions { gap: 6px; margin-top: 8px; }
+      .home-action { padding: 8px 10px; font-size: 13px; }
+      .call-page { display: flex; flex: 1 1 auto; min-height: 0; height: calc(100dvh - 116px); max-height: none; overflow: hidden; margin-bottom: 8px; padding: 8px; }
+      .header { padding: 2px 0 4px; }
+      .header h2 { margin-bottom: 4px; font-size: 17px; }
+      #search { padding: 7px 9px; }
+      .filter-bar { gap: 4px; margin-top: 5px; }
+      .filter-btn { min-height: 32px; padding: 4px 8px; font-size: 12px; }
+      .counter { margin: 4px 0 2px; font-size: 12px; }
+      .viewer { flex: 1 1 auto; height: auto; min-height: 0; gap: 5px; padding-top: 2px; }
+      .nav-btn { width: 34px; }
+      .card { height: 100%; min-height: 0; overflow: hidden; padding: 7px 6px; }
+      .student-content { overflow: hidden; }
+      .student-meta { gap: 2px 5px; margin-bottom: 4px; }
+      .student-meta div { padding: 2px 3px; }
+      .name { margin: 2px 0; font-size: 17px; }
+      .phone { margin-bottom: 4px; font-size: 14px; }
+      .note-box, .extra-note { margin-bottom: 4px; padding: 4px 6px; font-size: 11px; }
+      .edit-note-group { margin-bottom: 4px; }
+      .edit-note-label { font-size: 10px; }
+      .note-input { height: 8dvh; min-height: 40px; padding: 5px 7px; }
+      .actions { gap: 5px; margin-top: 4px; }
+      .btn-call { padding: 8px; font-size: 14px; }
+      .btn-check { padding: 6px; font-size: 11px; }
+      .status { padding: 3px; font-size: 11px; }
+      .user-admin .user-description { margin-bottom: 5px; }
+      .user-admin > .home-action { padding: 6px 8px; }
+      #adminError:empty { display: none; }
+      .user-table-wrap { overflow: hidden; margin-top: 4px; }
+      .user-table { font-size: 10px; }
+      .user-table th, .user-table td { padding: 4px 2px; }
+      .access-picker { margin-top: 7px; padding-top: 6px; }
+      .access-picker h3 { margin-bottom: 3px; font-size: 14px; }
+      .access-picker p { margin-bottom: 5px; font-size: 10px; line-height: 1.2; }
+      .access-user-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 5px; }
+      .access-choice { min-height: 27px; gap: 4px; padding: 3px 4px; font-size: 10px; }
+      .access-choice input { width: 14px; height: 14px; flex: 0 0 auto; }
+      .access-json { min-height: 34px; margin-bottom: 4px; padding: 5px 6px; font-size: 11px; }
+      .access-picker .home-action { padding: 6px 8px; }
+      .access-copy-status { min-height: 15px; margin-top: 3px; font-size: 10px; }
       .login-form input, .user-form input, .user-form select { font-size: 16px; }
     }
   </style>
