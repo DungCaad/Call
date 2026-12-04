@@ -100,7 +100,7 @@
     .access-copy-status { min-height: 22px; margin-top: 7px; color: #1a73e8; font-size: 14px; }
     @media (max-height: 620px) { .header { padding-top: 1dvh; } .viewer { flex-basis: 58dvh; } .note-input { height: 10dvh; } }
     @media (max-width: 560px) {
-      html, body { width: 100%; height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+      html, body { width: 100%; height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavior: none; touch-action: pan-y; }
       body { align-items: stretch; }
       .app-account { flex: 0 0 auto; margin: 4px auto; }
       .app-nav { flex: 0 0 auto; margin-bottom: 6px; }
@@ -123,7 +123,7 @@
       .viewer { flex: 1 1 auto; height: auto; min-height: 0; gap: 5px; padding-top: 2px; }
       .nav-btn { width: 34px; }
       .card { height: 100%; min-height: 0; overflow: hidden; padding: 7px 6px; }
-      .student-content { overflow: hidden; }
+      .student-content { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
       .student-meta { gap: 2px 5px; margin-bottom: 4px; }
       .student-meta div { padding: 2px 3px; }
       .name { margin: 2px 0; font-size: 17px; }
@@ -139,13 +139,13 @@
       .user-admin .user-description { margin-bottom: 5px; }
       .user-admin > .home-action { padding: 6px 8px; }
       #adminError:empty { display: none; }
-      .user-table-wrap { overflow: hidden; margin-top: 4px; }
+      .user-table-wrap { max-height: 22dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin-top: 4px; }
       .user-table { font-size: 10px; }
       .user-table th, .user-table td { padding: 4px 2px; }
       .access-picker { margin-top: 7px; padding-top: 6px; }
       .access-picker h3 { margin-bottom: 3px; font-size: 14px; }
       .access-picker p { margin-bottom: 5px; font-size: 10px; line-height: 1.2; }
-      .access-user-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 5px; }
+      .access-user-list { max-height: 18dvh; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin-bottom: 5px; }
       .access-choice { min-height: 27px; gap: 4px; padding: 3px 4px; font-size: 10px; }
       .access-choice input { width: 14px; height: 14px; flex: 0 0 auto; }
       .access-json { min-height: 34px; margin-bottom: 4px; padding: 5px 6px; font-size: 11px; }
