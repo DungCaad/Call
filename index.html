@@ -90,6 +90,14 @@
     .user-table th, .user-table td { padding: 9px 7px; border-bottom: 1px solid #e2e6eb; color: #1a73e8; }
     .user-table th { background: #f6f8fa; }
     .user-table button { padding: 6px 9px; border: 1px solid #cbd8ea; border-radius: 8px; background: #fff; color: #1a73e8; cursor: pointer; }
+    .access-picker { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e2e6eb; }
+    .access-picker h3 { margin: 0 0 6px; color: #1a73e8; font-size: 17px; }
+    .access-picker p { margin: 0 0 10px; color: #5f6368; line-height: 1.45; }
+    .access-user-list { display: grid; gap: 7px; margin-bottom: 10px; }
+    .access-choice { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 10px; border: 1px solid #d7e2f3; border-radius: 8px; color: #1a73e8; cursor: pointer; }
+    .access-choice input { width: 18px; height: 18px; accent-color: #1a73e8; }
+    .access-json { width: 100%; min-height: 58px; margin-bottom: 8px; padding: 9px 10px; border: 1px solid #cbd8ea; border-radius: 8px; background: #f8faff; color: #1a73e8; font: 14px/1.4 ui-monospace, monospace; }
+    .access-copy-status { min-height: 22px; margin-top: 7px; color: #1a73e8; font-size: 14px; }
     @media (max-height: 620px) { .header { padding-top: 1dvh; } .viewer { flex-basis: 58dvh; } .note-input { height: 10dvh; } }
     @media (max-width: 560px) {
       body { align-items: stretch; overflow-x: hidden; overflow-y: auto; }
@@ -163,7 +171,15 @@
     <a class="home-action secondary" href="https://docs.google.com/spreadsheets/d/1zYOz63kYQAfIu14nYrpruMnyu4D_-7R_NLHCXo1pgMU/edit" target="_blank" rel="noopener noreferrer">Mở Google Sheet ↗</a>
     <div class="error" id="adminError" role="alert"></div>
     <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Tài khoản</th><th>Mã</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
+    <div class="access-picker">
+      <h3>Chọn tài khoản cấp quyền</h3>
+      <p>Chọn một hoặc nhiều tài khoản. Sao chép mảng JSON bên dưới rồi dán vào ô <b>Quyền truy cập</b> của hồ sơ trong Google Sheet.</p>
+      <div class="access-user-list" id="accessUserChoices"></div>
+      <textarea class="access-json" id="accessJson" readonly aria-label="Mảng JSON quyền truy cập">[]</textarea>
+      <button class="home-action secondary" id="copyAccessJson" type="button">Sao chép JSON</button>
+      <div class="access-copy-status" id="accessCopyStatus" role="status" aria-live="polite"></div>
+    </div>
   </section>
-  <script src="app.js?v=78ac6f6" defer></script>
+  <script src="app.js?v=access-picker-20261204" defer></script>
 </body>
 </html>

@@ -234,6 +234,35 @@ function updateUserTable() {
       <td>${user.role === 'admin' ? 'Admin' : 'User'}</td>
       <td>${user.active ? 'Hoạt động' : 'Đã tắt'}</td>
     </tr>`).join('');
+
+  const choices = users.filter(user => user.active && user.role === 'user');
+  const choiceList = document.getElementById('accessUserChoices');
+  choiceList.innerHTML = choices.length ? choices.map(user => `
+    <label class="access-choice">
+      <input type="checkbox" value="${escapeHtml(user.user_id)}">
+      <span>${escapeHtml(user.username)} · ${escapeHtml(user.user_id)}</span>
+    </label>`).join('') : '<div>Chưa có tài khoản user đang hoạt động.</div>';
+  choiceList.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener('change', updateAccessJson));
+  updateAccessJson();
+}
+
+function updateAccessJson() {
+  const selectedIds = [...document.querySelectorAll('#accessUserChoices input:checked')].map(input => input.value);
+  document.getElementById('accessJson').value = JSON.stringify(selectedIds);
+  document.getElementById('accessCopyStatus').textContent = '';
+}
+
+async function copyAccessJson() {
+  const output = document.getElementById('accessJson');
+  const status = document.getElementById('accessCopyStatus');
+  try {
+    await navigator.clipboard.writeText(output.value);
+    status.textContent = 'Đã sao chép. Dán vào ô Quyền truy cập trong Sheet.';
+  } catch {
+    output.focus();
+    output.select();
+    status.textContent = 'Không tự sao chép được. Nội dung đã chọn, hãy sao chép thủ công.';
+  }
 }
 
 function setMode(mode) {
@@ -378,6 +407,7 @@ function loadExternalScript(source, onLoad, onError) {
 document.getElementById('logoutButton').addEventListener('click', logout);
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
 document.querySelectorAll('[data-open-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.openPage)));
+document.getElementById('copyAccessJson').addEventListener('click', copyAccessJson);
 document.getElementById('loginForm').addEventListener('submit', handlePasswordLogin);
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.filter)));
 document.getElementById('search').addEventListener('input', applyFilters);
