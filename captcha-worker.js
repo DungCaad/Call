@@ -180,19 +180,23 @@ function parseAccessIds(raw) {
 async function getAccounts(env, serviceToken) {
   const rows = await readSheetRowsByTitle(env.USERS_TAB_NAME || "TaiKhoan", env, serviceToken);
   const indexes = headerIndexes(rows[0]);
-  const required = ["username", "password_hash", "user_id", "role", "active"];
+  const required = ["username", "user_id", "role", "active"];
   const missing = required.filter(name => indexes[name] === undefined);
+  if (indexes.password === undefined && indexes.password_hash === undefined) missing.push("password");
   if (missing.length) throw new Error(`Account sheet missing columns: ${missing.join(", ")}`);
   return rows.slice(1).map(row => ({
     username: getCell(row, indexes, "username").toLowerCase(),
-    password_hash: getCell(row, indexes, "password_hash"),
+    password: getCell(row, indexes, indexes.password === undefined ? "password_hash" : "password"),
     user_id: getCell(row, indexes, "user_id"),
     role: getCell(row, indexes, "role").toLowerCase(),
     active: ["true", "1", "yes", "active"].includes(getCell(row, indexes, "active").toLowerCase())
   })).filter(account => account.username && account.user_id && ["admin", "user"].includes(account.role));
 }
 
-async function verifyPassword(password, encodedHash) {
+async function verifyPassword(password, storedPassword) {
+  const value = String(storedPassword || "");
+  if (!value.startsWith("pbkdf2_sha256$")) return value.length > 0 && password === value;
+  const encodedHash = value;
   const [algorithm, iterationText, saltText, digestText, extra] = String(encodedHash || "").split("$");
   const iterations = Number(iterationText);
   if (algorithm !== "pbkdf2_sha256" || !Number.isInteger(iterations) || iterations < 100000 || iterations > 500000 || !saltText || !digestText || extra !== undefined) return false;
@@ -315,7 +319,7 @@ async function routeRequest(request, env) {
       const serviceToken = await getServiceAccountToken(env);
       const accounts = await getAccounts(env, serviceToken);
       const account = accounts.find(item => item.username === username && item.active);
-      if (!account || !(await verifyPassword(password, account.password_hash))) {
+      if (!account || !(await verifyPassword(password, account.password))) {
         return reply({ error: "invalid_credentials" }, 401, origin);
       }
       return reply({

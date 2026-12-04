@@ -18,16 +18,16 @@ Cột `Quyền truy cập` chứa mảng JSON các mã user, ví dụ `["user_00
 
 Tab mặc định tên `TaiKhoan`, với hàng tiêu đề đúng như sau:
 
-`username`, `password_hash`, `user_id`, `role`, `active`
+`username`, `password`, `user_id`, `role`, `active`
 
 Ví dụ:
 
-| username | password_hash | user_id | role | active |
+| username | password | user_id | role | active |
 |---|---|---|---|---|
-| admin | mã băm tạo từ công cụ bên dưới | admin_001 | admin | TRUE |
-| user01 | mã băm tạo từ công cụ bên dưới | user_001 | user | TRUE |
+| admin | mật khẩu đăng nhập | admin_001 | admin | TRUE |
+| user01 | mật khẩu đăng nhập | user_001 | user | TRUE |
 
-Người dùng đăng nhập bằng `username` và mật khẩu. Trong Sheet chỉ lưu mã băm PBKDF2, không ghi mật khẩu rõ. Mở [`hash-password.html`](https://dungcaad.github.io/Call/hash-password.html) qua HTTPS để tạo mã băm trong trình duyệt; trang này không gửi mật khẩu đi đâu. Admin thêm/sửa/khóa tài khoản trực tiếp trong tab `TaiKhoan`. Khi đổi `user_id`, cập nhật mảng `Quyền truy cập` tương ứng.
+Người dùng đăng nhập bằng `username` và mật khẩu. Tab `TaiKhoan` hiện lưu mật khẩu dạng văn bản theo yêu cầu. Hãy giới hạn quyền xem tab này vì người có quyền xem Sheet sẽ đọc được các mật khẩu. Worker vẫn chấp nhận các mã PBKDF2 cũ trong cột `password` hoặc `password_hash`. Admin thêm, sửa hoặc khóa tài khoản trực tiếp trong tab `TaiKhoan`. Khi đổi `user_id`, cập nhật mảng `Quyền truy cập` tương ứng.
 
 `role` chỉ nhận `admin` hoặc `user`; `active` phải là `TRUE` để cho phép đăng nhập. Tài khoản nên có mật khẩu ít nhất 10 ký tự.
 
