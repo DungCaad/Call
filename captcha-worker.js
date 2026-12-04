@@ -225,12 +225,28 @@ async function verifyPassword(password, storedPassword) {
   }
 }
 
+async function passwordSessionTag(password, env) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(env.CAPTCHA_TICKET_SECRET),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(password || "")));
+  return bytesToBase64Url(new Uint8Array(signature));
+}
+
 async function makeSessionToken(account, env, rememberMe = false) {
   const now = Math.floor(Date.now() / 1000);
-  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify({
+  const claims = {
     type: "session", username: account.username, user_id: account.user_id, role: account.role,
-    iat: now, exp: now + (rememberMe ? 30 * 24 * 60 * 60 : 8 * 60 * 60)
-  })));
+    iat: now
+  };
+  if (rememberMe) {
+    claims.rememberMe = true;
+    claims.passwordTag = await passwordSessionTag(account.password, env);
+  } else {
+    claims.exp = now + 8 * 60 * 60;
+  }
+  const payload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(claims)));
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(env.CAPTCHA_TICKET_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
@@ -252,7 +268,8 @@ async function authenticateRequest(payload, env) {
     );
     session = decodeJsonSegment(payloadPart);
     const now = Math.floor(Date.now() / 1000);
-    if (!valid || session.type !== "session" || session.exp <= now || session.iat > now + 30) throw new Error("Login session expired");
+    const expired = session.exp !== undefined && session.exp <= now;
+    if (!valid || session.type !== "session" || expired || session.iat > now + 30) throw new Error("Login session expired");
   } catch {
     throw new Error("Login session expired");
   }
@@ -260,6 +277,10 @@ async function authenticateRequest(payload, env) {
   const accounts = await getAccounts(env, serviceToken);
   const account = accounts.find(item => item.username === session.username && item.active);
   if (!account || account.user_id !== session.user_id || account.role !== session.role) throw new Error("Login session expired");
+  if (session.rememberMe === true) {
+    const currentPasswordTag = await passwordSessionTag(account.password, env);
+    if (!session.passwordTag || session.passwordTag !== currentPasswordTag) throw new Error("Login session expired");
+  }
   return { account, accounts, serviceToken };
 }
 

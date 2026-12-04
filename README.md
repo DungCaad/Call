@@ -57,4 +57,4 @@ Trong repository, mở **Settings → Pages**, chọn **Deploy from a branch**, 
 
 Trạng thái gọi được lưu trong `localStorage` riêng theo `user_id` trên trình duyệt hiện tại. Ghi chú cuộc gọi được Worker đồng bộ lên cột `Ghi chú cuộc gọi` của Google Sheet.
 
-Trên thiết bị cá nhân, có thể bật `Ghi nhớ đăng nhập trên thiết bị này` để lưu mã phiên ký trong trình duyệt và khôi phục phiên tối đa 30 ngày; mật khẩu không được lưu. Bấm `Đăng xuất` để xóa mã phiên khỏi thiết bị. Không bật tùy chọn này trên thiết bị dùng chung.
+Trên thiết bị cá nhân, có thể bật `Ghi nhớ đăng nhập trên thiết bị này` để lưu mã phiên ký trong trình duyệt; phiên không tự hết hạn nhưng bị vô hiệu khi mật khẩu đổi, tài khoản bị khóa, hoặc vai trò/mã user đổi. Mật khẩu không được lưu. Bấm `Đăng xuất` để xóa mã phiên khỏi thiết bị. Không bật tùy chọn này trên thiết bị dùng chung.
