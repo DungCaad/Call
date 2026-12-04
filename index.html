@@ -91,7 +91,17 @@
     .user-table th { background: #f6f8fa; }
     .user-table button { padding: 6px 9px; border: 1px solid #cbd8ea; border-radius: 8px; background: #fff; color: #1a73e8; cursor: pointer; }
     @media (max-height: 620px) { .header { padding-top: 1dvh; } .viewer { flex-basis: 58dvh; } .note-input { height: 10dvh; } }
-    @media (max-width: 560px) { .home-page, .user-admin, .call-page { padding: 12px; } .home-stats { gap: 8px; } .viewer { flex-basis: 64dvh; gap: 6px; } .nav-btn { width: 38px; } .card { padding: 1dvh 2vw; } }
+    @media (max-width: 560px) {
+      body { align-items: stretch; overflow-x: hidden; overflow-y: auto; }
+      .home-page, .user-admin, .call-page { max-height: none; overflow: visible; padding: 12px; }
+      .home-stats { gap: 8px; }
+      .call-page { display: flex; }
+      .viewer { flex: 0 0 auto; height: auto; min-height: 0; gap: 6px; }
+      .nav-btn { width: 38px; }
+      .card { height: auto; min-height: 64dvh; overflow: visible; padding: 12px 2vw; }
+      .student-content { overflow: visible; }
+      .actions { margin-top: 12px; }
+    }
   </style>
 </head>
 <body>
