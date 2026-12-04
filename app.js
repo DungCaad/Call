@@ -1,6 +1,6 @@
 // Chỉ gồm giá trị công khai; không đặt secret Google hoặc CAPTCHA ở đây.
 const CONFIG = {
-  googleClientId: 'YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com',
+  googleClientId: '170091411499-va2nbnjltiq4d6rlirdhga5ehek168rp.apps.googleusercontent.com',
   workerUrl: '',
   recaptchaSiteKey: ''
 };
