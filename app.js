@@ -228,14 +228,15 @@ async function restoreRememberedSession() {
 function updateUserTable() {
   const body = document.getElementById('userTableBody');
   const visibleUsers = users.filter(user => user.role === 'user');
-  body.innerHTML = visibleUsers.length ? visibleUsers.map(user => `
+  body.innerHTML = visibleUsers.length
+    ? visibleUsers.map(user => `
     <tr>
       <td><input class="user-access-select" type="checkbox" value="${escapeHtml(user.user_id)}" aria-label="Chọn ${escapeHtml(user.username)}" ${user.active ? '' : 'disabled'}></td>
       <td>${escapeHtml(user.username)}</td>
       <td>${escapeHtml(user.user_id)}</td>
       <td>User</td>
       <td>${user.active ? 'Hoạt động' : 'Đã tắt'}</td>
-    </tr>`).join('');
+    </tr>`).join('')
     : '<tr><td colspan="5">Chưa có tài khoản user.</td></tr>';
   body.querySelectorAll('.user-access-select').forEach(input => input.addEventListener('change', updateAccessJson));
   updateAccessJson();
