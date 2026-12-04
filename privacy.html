@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f2f5">
+  <title>Chính sách quyền riêng tư - Gọi nhắc nhở sinh viên</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; background: #f0f2f5; color: #202124; font: 16px/1.65 system-ui, -apple-system, sans-serif; }
+    main { width: min(100%, 820px); margin: 0 auto; padding: 28px; border-radius: 16px; background: #fff; box-shadow: 0 8px 28px #00000014; }
+    h1, h2 { line-height: 1.3; }
+    h1 { margin-top: 0; color: #1a73e8; font-size: 28px; }
+    h2 { margin-top: 26px; font-size: 19px; }
+    p, li { color: #3c4043; }
+    a { color: #1a73e8; }
+    .updated { color: #5f6368; font-size: 14px; }
+    @media (max-width: 520px) { main { padding: 22px 18px; } h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="./">← Quay lại ứng dụng</a></p>
+    <h1>Chính sách quyền riêng tư</h1>
+    <p class="updated">Cập nhật lần cuối: 04/12/2026</p>
+    <p>Ứng dụng Gọi nhắc nhở sinh viên hỗ trợ người dùng được cấp quyền xem danh sách cần nhắc, gọi điện từ thiết bị của họ và ghi chú kết quả cuộc gọi.</p>
+
+    <h2>Dữ liệu được xử lý</h2>
+    <ul>
+      <li>Địa chỉ Gmail được dùng để xác thực tài khoản và đối chiếu với danh sách người dùng được cấp quyền. Ứng dụng không nhận hoặc lưu mật khẩu Google.</li>
+      <li>Dữ liệu sinh viên như mã sinh viên, họ tên, số điện thoại, nội dung cần nhắc và ghi chú nguồn được đọc từ Google Sheet. Máy chủ chỉ trả về những dòng tài khoản đó được phép xem.</li>
+      <li>Mã người dùng, vai trò và trạng thái hoạt động được lưu trong danh sách tài khoản riêng tư của ứng dụng.</li>
+      <li>Trạng thái đã gọi và ghi chú cuộc gọi do người dùng nhập được lưu trong bộ nhớ cục bộ của trình duyệt hiện tại, theo mã người dùng; các dữ liệu này không tự đồng bộ sang thiết bị khác.</li>
+    </ul>
+
+    <h2>Cách dữ liệu được sử dụng và lưu trữ</h2>
+    <p>Dữ liệu chỉ được xử lý để xác thực người dùng, áp dụng quyền truy cập và hiển thị thông tin cần thiết cho việc nhắc nhở sinh viên. Google Sheets được đọc bởi Cloudflare Worker bằng tài khoản dịch vụ; khóa truy cập được lưu trong cấu hình bí mật của Worker. Danh sách tài khoản được lưu trong Cloudflare KV.</p>
+    <p>Ứng dụng không ghi âm cuộc gọi và không đọc nhật ký cuộc gọi. Nút gọi mở ứng dụng điện thoại trên thiết bị của người dùng; cước gọi, nếu có, do nhà mạng hoặc dịch vụ điện thoại áp dụng.</p>
+    <p>Ghi chú và trạng thái cuộc gọi còn trên thiết bị cho đến khi người dùng xóa dữ liệu trang web của trình duyệt. Quản trị viên có thể cập nhật hoặc vô hiệu hóa tài khoản trong danh sách người dùng. Dữ liệu sinh viên nguồn được quản lý trong Google Sheet.</p>
+
+    <h2>Dịch vụ bên thứ ba</h2>
+    <p>Ứng dụng sử dụng Google Sign-In để xác thực Gmail, Google Sheets API để đọc dữ liệu được cấp quyền, Google reCAPTCHA để hạn chế truy cập tự động, GitHub Pages để lưu trữ giao diện và Cloudflare Workers/KV để xác minh yêu cầu, lọc dữ liệu và lưu danh sách tài khoản. Các dịch vụ này xử lý dữ liệu theo chính sách riêng của nhà cung cấp.</p>
+
+    <h2>Quyền truy cập và liên hệ</h2>
+    <p>Chỉ tài khoản đang hoạt động trong danh sách được quản trị viên cấp quyền mới đăng nhập được. Người dùng cần yêu cầu quản trị viên cập nhật quyền hoặc xử lý thông tin liên quan đến tài khoản của mình. Email hỗ trợ được cấu hình trên màn hình đăng nhập Google của ứng dụng.</p>
+  </main>
+</body>
+</html>

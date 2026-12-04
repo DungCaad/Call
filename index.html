@@ -17,6 +17,7 @@
     #googleLoginButton { display: flex; justify-content: center; min-height: 42px; }
     .login[hidden], .header[hidden], .viewer[hidden], .user-admin[hidden] { display: none; }
     .error { min-height: 22px; margin-top: 12px; color: #b3261e; font-size: 14px; }
+    .privacy-link { display: inline-block; margin-top: 12px; color: #1a73e8; font-size: 13px; }
     .account-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 5px; color: #555; font-size: 12px; }
     .link-button { border: 0; background: transparent; color: #1a73e8; font-weight: 700; cursor: pointer; }
     .header { width: 100%; max-width: 520px; padding: 1.5dvh 3vw .5dvh; text-align: center; flex-shrink: 0; }
@@ -66,10 +67,11 @@
 <body>
   <section class="login" id="loginPanel">
     <h1>Đăng nhập để gọi điện</h1>
-    <p>Hoàn thành CAPTCHA rồi đăng nhập bằng Google được cấp tài khoản.</p>
+    <p>Ứng dụng dùng để xem danh sách sinh viên được cấp quyền, gọi nhắc nhở, đánh dấu kết quả và ghi chú cuộc gọi. Hoàn thành CAPTCHA rồi đăng nhập bằng Gmail đã được quản trị viên cấp quyền.</p>
     <div id="captchaWidget" class="captcha"></div>
     <div id="googleLoginButton" hidden></div>
     <div class="error" id="loginError" role="alert"></div>
+    <a class="privacy-link" href="privacy.html">Chính sách quyền riêng tư</a>
   </section>
   <header class="header" id="appHeader" hidden>
     <div class="account-bar"><span id="accountLabel"></span><button class="link-button" id="manageUsersButton" type="button" hidden>Quản lý user</button><button class="link-button" id="logoutButton" type="button">Đăng xuất</button></div>
