@@ -90,12 +90,8 @@
     .user-table th, .user-table td { padding: 9px 7px; border-bottom: 1px solid #e2e6eb; color: #1a73e8; }
     .user-table th { background: #f6f8fa; }
     .user-table button { padding: 6px 9px; border: 1px solid #cbd8ea; border-radius: 8px; background: #fff; color: #1a73e8; cursor: pointer; }
-    .access-picker { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e2e6eb; }
-    .access-picker h3 { margin: 0 0 6px; color: #1a73e8; font-size: 17px; }
-    .access-picker p { margin: 0 0 10px; color: #5f6368; line-height: 1.45; }
-    .access-user-list { display: grid; gap: 7px; margin-bottom: 10px; }
-    .access-choice { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 10px; border: 1px solid #d7e2f3; border-radius: 8px; color: #1a73e8; cursor: pointer; }
-    .access-choice input { width: 18px; height: 18px; accent-color: #1a73e8; }
+    .user-access-select { width: 18px; height: 18px; accent-color: #1a73e8; cursor: pointer; }
+    .user-access-copy { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e6eb; }
     .access-json { width: 100%; min-height: 58px; margin-bottom: 8px; padding: 9px 10px; border: 1px solid #cbd8ea; border-radius: 8px; background: #f8faff; color: #1a73e8; font: 14px/1.4 ui-monospace, monospace; }
     .access-copy-status { min-height: 22px; margin-top: 7px; color: #1a73e8; font-size: 14px; }
     @media (max-height: 620px) { .header { padding-top: 1dvh; } .viewer { flex-basis: 58dvh; } .note-input { height: 10dvh; } }
@@ -142,14 +138,10 @@
       .user-table-wrap { max-height: 22dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin-top: 4px; }
       .user-table { font-size: 10px; }
       .user-table th, .user-table td { padding: 4px 2px; }
-      .access-picker { margin-top: 7px; padding-top: 6px; }
-      .access-picker h3 { margin-bottom: 3px; font-size: 14px; }
-      .access-picker p { margin-bottom: 5px; font-size: 10px; line-height: 1.2; }
-      .access-user-list { max-height: 18dvh; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin-bottom: 5px; }
-      .access-choice { min-height: 27px; gap: 4px; padding: 3px 4px; font-size: 10px; }
-      .access-choice input { width: 14px; height: 14px; flex: 0 0 auto; }
+      .user-access-select { width: 15px; height: 15px; }
+      .user-access-copy { margin-top: 6px; padding-top: 5px; }
       .access-json { min-height: 34px; margin-bottom: 4px; padding: 5px 6px; font-size: 11px; }
-      .access-picker .home-action { padding: 6px 8px; }
+      .user-access-copy .home-action { padding: 6px 8px; }
       .access-copy-status { min-height: 15px; margin-top: 3px; font-size: 10px; }
       .login-form input, .user-form input, .user-form select { font-size: 16px; }
     }
@@ -212,16 +204,13 @@
     <p class="user-description">Danh sách tài khoản lấy từ tab <b>TaiKhoan</b> trong Google Sheet. Thêm, sửa hoặc khóa tài khoản trực tiếp trong Sheet.</p>
     <a class="home-action secondary" href="https://docs.google.com/spreadsheets/d/1zYOz63kYQAfIu14nYrpruMnyu4D_-7R_NLHCXo1pgMU/edit" target="_blank" rel="noopener noreferrer">Mở Google Sheet ↗</a>
     <div class="error" id="adminError" role="alert"></div>
-    <div class="user-table-wrap"><table class="user-table"><thead><tr><th>Tài khoản</th><th>Mã</th><th>Vai trò</th><th>Trạng thái</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
-    <div class="access-picker">
-      <h3>Chọn tài khoản cấp quyền</h3>
-      <p>Chọn một hoặc nhiều tài khoản. Sao chép mảng JSON bên dưới rồi dán vào ô <b>Quyền truy cập</b> của hồ sơ trong Google Sheet.</p>
-      <div class="access-user-list" id="accessUserChoices"></div>
+    <div class="user-table-wrap"><table class="user-table"><thead><tr><th scope="col">Chọn</th><th scope="col">Tài khoản</th><th scope="col">Mã</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
+    <div class="user-access-copy">
       <textarea class="access-json" id="accessJson" readonly aria-label="Mảng JSON quyền truy cập">[]</textarea>
-      <button class="home-action secondary" id="copyAccessJson" type="button">Sao chép JSON</button>
+      <button class="home-action secondary" id="copyAccessJson" type="button">Sao chép nội dung cấp quyền</button>
       <div class="access-copy-status" id="accessCopyStatus" role="status" aria-live="polite"></div>
     </div>
   </section>
-  <script src="app.js?v=access-picker-20261204" defer></script>
+  <script src="app.js?v=user-row-check-20261204" defer></script>
 </body>
 </html>

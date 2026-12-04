@@ -227,27 +227,22 @@ async function restoreRememberedSession() {
 
 function updateUserTable() {
   const body = document.getElementById('userTableBody');
-  body.innerHTML = users.map(user => `
+  const visibleUsers = users.filter(user => user.role === 'user');
+  body.innerHTML = visibleUsers.length ? visibleUsers.map(user => `
     <tr>
+      <td><input class="user-access-select" type="checkbox" value="${escapeHtml(user.user_id)}" aria-label="Chọn ${escapeHtml(user.username)}" ${user.active ? '' : 'disabled'}></td>
       <td>${escapeHtml(user.username)}</td>
       <td>${escapeHtml(user.user_id)}</td>
-      <td>${user.role === 'admin' ? 'Admin' : 'User'}</td>
+      <td>User</td>
       <td>${user.active ? 'Hoạt động' : 'Đã tắt'}</td>
     </tr>`).join('');
-
-  const choices = users.filter(user => user.active && user.role === 'user');
-  const choiceList = document.getElementById('accessUserChoices');
-  choiceList.innerHTML = choices.length ? choices.map(user => `
-    <label class="access-choice">
-      <input type="checkbox" value="${escapeHtml(user.user_id)}">
-      <span>${escapeHtml(user.username)} · ${escapeHtml(user.user_id)}</span>
-    </label>`).join('') : '<div>Chưa có tài khoản user đang hoạt động.</div>';
-  choiceList.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener('change', updateAccessJson));
+    : '<tr><td colspan="5">Chưa có tài khoản user.</td></tr>';
+  body.querySelectorAll('.user-access-select').forEach(input => input.addEventListener('change', updateAccessJson));
   updateAccessJson();
 }
 
 function updateAccessJson() {
-  const selectedIds = [...document.querySelectorAll('#accessUserChoices input:checked')].map(input => input.value);
+  const selectedIds = [...document.querySelectorAll('#userTableBody .user-access-select:checked')].map(input => input.value);
   document.getElementById('accessJson').value = JSON.stringify(selectedIds);
   document.getElementById('accessCopyStatus').textContent = '';
 }
