@@ -359,23 +359,30 @@ document.addEventListener('keydown', event => {
   if (event.key === 'ArrowRight') move(1);
 });
 
-if (CONFIG.recaptchaSiteKey) {
-  loadExternalScript('https://www.google.com/recaptcha/api.js?render=explicit&hl=vi', () => {
-    try {
-      if (!window.grecaptcha || typeof grecaptcha.render !== 'function') {
-        throw new Error('Google reCAPTCHA chưa sẵn sàng.');
-      }
-      recaptchaWidgetId = grecaptcha.render('captchaWidget', {
-        sitekey: CONFIG.recaptchaSiteKey,
-        callback: onCaptchaSolved,
-        'expired-callback': onCaptchaExpired,
-        'error-callback': () => showLoginError('Không xác minh được CAPTCHA. Thử lại.')
-      });
-    } catch (error) {
-      console.error('Không thể hiển thị reCAPTCHA:', error);
-      showLoginError('Không hiển thị được reCAPTCHA. Kiểm tra site key và domain trong Google Cloud.');
+function renderRecaptchaWidget() {
+  try {
+    if (!window.grecaptcha || typeof grecaptcha.render !== 'function') {
+      throw new Error('Google reCAPTCHA chưa sẵn sàng.');
     }
-  }, () => showLoginError('Không tải được CAPTCHA. Kiểm tra kết nối mạng rồi thử lại.'));
+    recaptchaWidgetId = grecaptcha.render('captchaWidget', {
+      sitekey: CONFIG.recaptchaSiteKey,
+      callback: onCaptchaSolved,
+      'expired-callback': onCaptchaExpired,
+      'error-callback': () => showLoginError('Không xác minh được CAPTCHA. Thử lại.')
+    });
+  } catch (error) {
+    console.error('Không thể hiển thị reCAPTCHA:', error);
+    showLoginError('Không hiển thị được reCAPTCHA. Kiểm tra site key và domain trong Google Cloud.');
+  }
+}
+
+if (CONFIG.recaptchaSiteKey) {
+  window.onRecaptchaApiLoaded = renderRecaptchaWidget;
+  loadExternalScript(
+    'https://www.google.com/recaptcha/api.js?onload=onRecaptchaApiLoaded&render=explicit&hl=vi',
+    null,
+    () => showLoginError('Không tải được CAPTCHA. Kiểm tra kết nối mạng rồi thử lại.')
+  );
 } else {
   showLoginError('Điền reCAPTCHA site key vào CONFIG trong app.js.');
 }
