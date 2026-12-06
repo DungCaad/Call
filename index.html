@@ -96,9 +96,10 @@
     .access-copy-status { min-height: 22px; margin-top: 7px; color: #1a73e8; font-size: 14px; }
     @media (max-height: 620px) { .header { padding-top: 1dvh; } .viewer { flex-basis: 58dvh; } .note-input { height: 10dvh; } }
     @media (max-width: 560px) {
-      html, body { width: 100%; height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavior: none; touch-action: pan-y; }
-      body { align-items: stretch; }
+      html, body { height: 100dvh; min-height: 0; overflow: hidden; overscroll-behavior: none; touch-action: pan-y; }
+      body { width: min(100%, 380px); margin: 0 auto; align-items: stretch; border: 1px solid #d9e1e6; }
       .app-account { flex: 0 0 auto; margin: 4px auto; }
+      .app-brand { margin: 0 auto 6px; font-size: 17px; }
       .app-nav { flex: 0 0 auto; margin-bottom: 6px; }
       .home-page, .user-admin { flex: 1 1 auto; min-height: 0; max-height: none; overflow: hidden; margin-bottom: 8px; padding: 10px; }
       .home-page h2, .user-admin h2 { margin-bottom: 4px; font-size: 19px; }
