@@ -320,7 +320,7 @@ function renderCurrent() {
         ${student.source_note ? `<div class="extra-note">Ghi chú: ${escapeHtml(student.source_note)}</div>` : ''}
       </div>
       <div class="edit-note-group">
-        <div class="edit-note-label"><span>Ghi chú cuộc gọi:</span><span class="save-badge" id="saveBadge">Chưa chỉnh sửa</span></div>
+        <div class="edit-note-label"><span>Ghi chú</span><span class="save-badge" id="saveBadge">Chưa chỉnh sửa</span></div>
         <textarea class="note-input" id="callNote" placeholder="Nhập ghi chú...">${escapeHtml(localNotes[student.student_id] ?? student.call_note ?? '')}</textarea>
       </div>
     </div>
@@ -404,6 +404,13 @@ function loadExternalScript(source, onLoad, onError) {
 }
 
 document.getElementById('logoutButton').addEventListener('click', logout);
+document.getElementById('filterToggle').addEventListener('click', () => {
+  const filterBar = document.getElementById('filterBar');
+  const toggle = document.getElementById('filterToggle');
+  filterBar.hidden = !filterBar.hidden;
+  toggle.setAttribute('aria-expanded', String(!filterBar.hidden));
+  toggle.setAttribute('aria-label', filterBar.hidden ? 'Hiện bộ lọc' : 'Ẩn bộ lọc');
+});
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
 document.querySelectorAll('[data-open-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.openPage)));
 document.getElementById('copyAccessJson').addEventListener('click', copyAccessJson);

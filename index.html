@@ -49,6 +49,10 @@
     #search { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; outline: none; background: #fff; font-size: 16px; user-select: text; }
     #search:focus { border-color: #1a73e8; }
     .filter-bar { display: flex; justify-content: center; gap: 6px; margin-top: 1dvh; }
+    .filter-bar[hidden] { display: none; }
+    .search-tools { display: flex; align-items: stretch; gap: 8px; }
+    .filter-toggle { display: none; align-items: center; justify-content: center; width: 48px; flex: 0 0 48px; border: 0; border-radius: 8px; background: var(--heading); color: #fff; cursor: pointer; }
+    .filter-toggle svg { width: 24px; height: 24px; }
     .filter-btn { min-height: 38px; padding: 6px 14px; border: 1px solid #cbd8ea; border-radius: 8px; background: #fff; color: #1a73e8; font-size: 14px; font-weight: 700; cursor: pointer; }
     .filter-btn.active { border-color: #1a73e8; background: #1a73e8; color: #fff; }
     .counter { margin: 1dvh 0 .5dvh; color: #1a73e8; font-size: 14px; font-weight: 700; }
@@ -109,30 +113,35 @@
       .home-stat span { font-size: 11px; }
       .home-actions { gap: 6px; margin-top: 8px; }
       .home-action { padding: 8px 10px; font-size: 13px; }
-      .call-page { display: flex; flex: 1 1 auto; min-height: 0; height: calc(100dvh - 116px); max-height: none; overflow: hidden; margin-bottom: 8px; padding: 8px; }
-      .header { padding: 2px 0 4px; }
-      .header h2 { margin-bottom: 4px; font-size: 17px; }
-      #search { padding: 7px 9px; }
-      .filter-bar { gap: 4px; margin-top: 5px; }
-      .filter-btn { min-height: 32px; padding: 4px 8px; font-size: 12px; }
-      .counter { margin: 4px 0 2px; font-size: 12px; }
-      .viewer { flex: 1 1 auto; height: auto; min-height: 0; gap: 5px; padding-top: 2px; }
-      .nav-btn { width: 34px; }
-      .card { height: 100%; min-height: 0; overflow: hidden; padding: 7px 6px; }
-      .student-content { display: block; flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
-      .student-info { overflow: visible; }
-      .student-meta { gap: 2px 5px; margin-bottom: 4px; }
-      .student-meta div { padding: 2px 3px; }
-      .name { margin: 2px 0; font-size: 17px; }
-      .phone { margin-bottom: 4px; font-size: 14px; }
-      .note-box, .extra-note { margin-bottom: 4px; padding: 4px 6px; font-size: 11px; }
-      .edit-note-group { margin-bottom: 4px; }
-      .edit-note-label { font-size: 10px; }
-      .note-input { height: 8dvh; min-height: 40px; padding: 5px 7px; }
-      .actions { gap: 5px; margin-top: 4px; }
-      .btn-call { padding: 8px; font-size: 14px; }
-      .btn-check { padding: 6px; font-size: 11px; }
-      .status { padding: 3px; font-size: 11px; }
+      .call-page { display: grid; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 0; height: calc(100dvh - 116px); max-height: none; overflow: hidden; margin-bottom: 8px; padding: 0; border: 0; background: transparent; box-shadow: none; row-gap: 10px; }
+      .header { grid-column: 1 / -1; width: 100%; padding: 10px; border: 1px solid var(--border-soft); border-radius: 18px; background: #fff; text-align: left; }
+      .header h2 { display: none; }
+      .search-tools { gap: 8px; }
+      #search { min-width: 0; padding: 10px 12px; border-color: #c9d4dc; font-size: 14px; }
+      .filter-toggle { display: flex; }
+      .filter-bar { justify-content: flex-start; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .filter-btn { min-height: 32px; padding: 5px 10px; font-size: 12px; }
+      .counter { display: none; }
+      .viewer { display: contents; }
+      .call-page::after { content: ""; z-index: 0; grid-row: 3; grid-column: 1 / -1; border-radius: 18px; background: #fff; }
+      .nav-btn { z-index: 1; width: 36%; height: 38px; justify-self: center; border: 0; border-radius: 0; background: var(--heading); color: #fff; font-size: 16px; }
+      .nav-btn:disabled { background: #e7ecef; color: #c5cdd2; }
+      #prevBtn { grid-row: 3; grid-column: 1; }
+      #nextBtn { grid-row: 3; grid-column: 2; }
+      .card { grid-row: 2; grid-column: 1 / -1; display: flex; width: 100%; min-height: 0; height: auto; overflow: hidden; padding: 14px 12px; border: 1px solid var(--border-soft); border-radius: 18px; background: #fff; text-align: left; }
+      .student-content { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; overflow: hidden; }
+      .student-info { flex: 0 0 auto; overflow: hidden; text-align: left; }
+      .student-info .msv, .student-info .student-meta, .student-info .note-box, .student-info .extra-note { display: none; }
+      .student-info .name, .student-info .phone { margin: 0 0 2px; color: var(--text-main); font-size: 14px; font-weight: 400; text-align: left; }
+      .student-info .name::before { content: "Họ và tên: "; }
+      .student-info .phone::before { content: "Số điện thoại: "; }
+      .edit-note-group { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; margin: 6px 0 0; }
+      .edit-note-label { margin-bottom: 5px; color: var(--text-main); font-size: 12px; }
+      .note-input { flex: 1 1 auto; width: 100%; min-height: 100px; height: auto; padding: 12px; border: 1px solid #c9d4dc; border-radius: 0; background: #fff; font-size: 14px; }
+      .actions { display: flex; flex: 0 0 auto; flex-direction: column; gap: 0; margin-top: 10px; }
+      .btn-call { padding: 10px; border-radius: 0; font-size: 14px; text-transform: uppercase; }
+      .btn-check { display: none; }
+      .status { grid-row: 4; grid-column: 1 / -1; padding: 3px; font-size: 11px; }
       .user-admin > .home-action { padding: 6px 8px; }
       #adminError:empty { display: none; }
       .user-table-wrap { max-height: 22dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin-top: 4px; }
@@ -144,8 +153,10 @@
       .user-access-copy .home-action { padding: 6px 8px; }
       .access-copy-status { min-height: 15px; margin-top: 3px; font-size: 10px; }
       .login-form input, .user-form input, .user-form select { font-size: 16px; }
+      .filter-btn.active { background: var(--accent); }
     }
     @media (min-width: 561px) {
+      .filter-bar[hidden] { display: flex; }
       .app-account, .app-nav, .home-page, .user-admin, .call-page { width: min(100% - 48px, 980px); }
       .app-brand { font-size: 22px; }
       .call-page { flex: 0 1 auto; height: min(calc(100dvh - 145px), 560px); max-height: none; overflow: hidden; margin-top: auto; margin-bottom: auto; padding: 14px 16px; }
@@ -240,8 +251,13 @@
   <section class="call-page page-panel" id="callPage" hidden>
   <header class="header page-panel" id="callHeader" hidden>
     <h2>Danh sách nhắc nhở sinh viên</h2>
-    <input type="search" id="search" placeholder="Tìm nhanh tên, mã SV hoặc SĐT..." autocomplete="off">
-    <div class="filter-bar" role="group" aria-label="Lọc danh sách">
+    <div class="search-tools">
+      <input type="search" id="search" placeholder="Tìm kiếm" autocomplete="off">
+      <button class="filter-toggle" id="filterToggle" type="button" aria-label="Hiện bộ lọc" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 3v-9L3 4z"/></svg>
+      </button>
+    </div>
+    <div class="filter-bar" id="filterBar" role="group" aria-label="Lọc danh sách" hidden>
       <button class="filter-btn active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
       <button class="filter-btn" type="button" data-filter="uncalled" aria-pressed="false">Chưa gọi</button>
       <button class="filter-btn" type="button" data-filter="called" aria-pressed="false">Đã gọi</button>
@@ -266,6 +282,6 @@
       <div class="access-copy-status" id="accessCopyStatus" role="status" aria-live="polite"></div>
     </div>
   </section>
-  <script src="app.js?v=palette-title-20261206" defer></script>
+  <script src="app.js?v=reference-card-layout-20261206" defer></script>
 </body>
 </html>
