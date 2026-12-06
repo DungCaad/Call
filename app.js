@@ -162,11 +162,11 @@ function showDashboard(result) {
   document.getElementById('accountLabel').textContent = `${currentUser.username} · ${currentUser.user_id} · ${currentUser.role}`;
   document.getElementById('loginPanel').hidden = true;
   document.getElementById('accountHeader').hidden = false;
+  document.getElementById('appBrand').hidden = false;
   document.getElementById('appNav').hidden = false;
   document.getElementById('userPageTab').hidden = currentUser.role !== 'admin';
   document.getElementById('homeUserButton').hidden = currentUser.role !== 'admin';
   document.getElementById('userStat').hidden = currentUser.role !== 'admin';
-  document.getElementById('homeWelcome').textContent = `Xin chào ${currentUser.username}. Đây là tổng quan hồ sơ và cuộc gọi của bạn.`;
   updateHomeSummary();
   document.getElementById('loginError').textContent = '';
   setStatus('');
@@ -381,6 +381,7 @@ function logout() {
   filteredStudents = [];
   document.getElementById('appNav').hidden = true;
   document.getElementById('accountHeader').hidden = true;
+  document.getElementById('appBrand').hidden = true;
   document.getElementById('callPage').hidden = true;
   document.getElementById('callHeader').hidden = true;
   document.getElementById('homePage').hidden = true;

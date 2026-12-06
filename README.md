@@ -1,4 +1,4 @@
-# Gọi nhắc nhở sinh viên
+# NHẮC NHỞ CHUẨN ĐẦU RA
 
 Frontend HTML/CSS/JavaScript tĩnh được host trên GitHub Pages. Cloudflare Worker xác minh CAPTCHA, tài khoản và mật khẩu; đọc Google Sheet; rồi lọc số điện thoại theo quyền của từng `user_id`. Không dùng Google Sign-In để đăng nhập.
 
