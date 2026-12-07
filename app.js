@@ -188,6 +188,7 @@ function showPage(page) {
   currentPage = ['home', 'call', 'user'].includes(allowedPage) ? allowedPage : 'home';
   document.getElementById('homePage').hidden = currentPage !== 'home';
   document.getElementById('callPage').hidden = currentPage !== 'call';
+  document.getElementById('swipeGuide').hidden = currentPage !== 'call' || !window.matchMedia('(max-width: 560px)').matches;
   document.getElementById('callHeader').hidden = currentPage !== 'call';
   document.getElementById('viewer').hidden = currentPage !== 'call';
   document.getElementById('status').hidden = currentPage !== 'call' || !document.getElementById('status').textContent;
@@ -411,6 +412,16 @@ document.getElementById('filterToggle').addEventListener('click', () => {
   toggle.setAttribute('aria-expanded', String(!filterBar.hidden));
   toggle.setAttribute('aria-label', filterBar.hidden ? 'Hiện bộ lọc' : 'Ẩn bộ lọc');
 });
+document.getElementById('swipeGuide').addEventListener('click', event => {
+  event.stopPropagation();
+  event.currentTarget.hidden = true;
+});
+document.getElementById('swipeGuide').addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    event.currentTarget.hidden = true;
+  }
+});
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
 document.querySelectorAll('[data-open-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.openPage)));
 document.getElementById('copyAccessJson').addEventListener('click', copyAccessJson);
@@ -442,6 +453,7 @@ callPage.addEventListener('touchcancel', () => { swipeStart = null; }, { passive
 restoreRememberedSession();
 document.addEventListener('keydown', event => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (!document.getElementById('swipeGuide').hidden) return;
   if (event.key === 'ArrowLeft') move(-1);
   if (event.key === 'ArrowRight') move(1);
 });

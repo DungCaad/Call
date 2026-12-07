@@ -83,6 +83,11 @@
     .card.called .btn-check { border-color: #1a73e8; background: #e8f0fe; color: #1a73e8; }
     .status { padding: 10px; color: #1a73e8; text-align: center; }
     .status.error { color: #b3261e; }
+    .swipe-guide { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px; background: #083b5bc9; color: #fff; text-align: center; cursor: pointer; touch-action: manipulation; }
+    .swipe-guide[hidden] { display: none; }
+    .swipe-guide-card { width: min(100%, 320px); padding: 24px 20px; border: 1px solid #ffffff66; border-radius: 16px; background: #203555; box-shadow: 0 10px 32px #0004; }
+    .swipe-guide-card strong { display: block; font-size: 20px; }
+    .swipe-guide-card span { display: block; margin-top: 12px; color: #d8e5f4; font-size: 14px; }
     .admin-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .admin-title h3 { margin: 0; color: #1a73e8; font-size: 16px; }
     .user-form { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -267,6 +272,9 @@
     <button class="nav-btn" id="nextBtn" type="button" title="Sinh viên tiếp theo" aria-label="Sinh viên tiếp theo">▶</button>
   </main>
   <div class="status" id="status" hidden></div>
+  <div class="swipe-guide" id="swipeGuide" role="button" tabindex="0" aria-label="Vuốt sang để sang hồ sơ tiếp theo. Chạm để tiếp tục." hidden>
+    <div class="swipe-guide-card"><strong>Vuốt sang để sang hồ sơ tiếp theo</strong><span>Chạm vào màn hình để tiếp tục</span></div>
+  </div>
   </section>
   <section class="user-admin page-panel" id="userAdminPanel" hidden>
     <h2>User</h2>
