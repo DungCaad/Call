@@ -303,8 +303,8 @@ function renderCurrent(animationDirection = 0) {
   ].filter(([, status]) => String(status ?? '').trim().toLocaleLowerCase('vi') === 'chưa đạt')
     .map(([course]) => course);
   const missingContent = missingItems.length
-    ? `Thiếu: (${missingItems.map(escapeHtml).join(',')})`
-    : 'Thiếu: (Không có)';
+    ? `Thiếu: ${missingItems.map(escapeHtml).join(', ')}`
+    : 'Thiếu: Không có';
   const details = [
     ['Link gọi', student.call_link],
     ['Cơ sở', student.campus],
