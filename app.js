@@ -326,7 +326,7 @@ function renderCurrent(animationDirection = 0) {
     <div class="student-content">
       <div class="student-info">
         <div class="msv">MSV: ${escapeHtml(student.student_id)}</div>
-        <div class="name">${escapeHtml(student.full_name)} <span class="record-position">${currentIndex + 1}/${filteredStudents.length}</span></div>
+        <div class="name">${escapeHtml(student.full_name)} <span class="record-position">(${currentIndex + 1}/${filteredStudents.length})</span></div>
         <div class="phone">📞 ${escapeHtml(student.phone)}</div>
         <div class="missing-contents">${missingContent}</div>
         ${details.length ? `<dl class="student-meta">${details.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
