@@ -123,8 +123,9 @@
       .filter-btn { min-height: 32px; padding: 5px 10px; font-size: 12px; }
       .counter { display: none; }
       .viewer { display: contents; }
-      .call-page::after { content: ""; z-index: 0; grid-row: 3; grid-column: 1 / -1; border-radius: 18px; background: #fff; }
-      .nav-btn { z-index: 1; width: 36%; height: 38px; justify-self: center; border: 0; border-radius: 0; background: var(--heading); color: #fff; font-size: 16px; }
+      .call-page::after { content: ""; z-index: 0; grid-row: 3; grid-column: 1 / -1; margin: 0 5px; border-radius: 18px; background: #fff; }
+      .nav-btn { z-index: 1; width: 68%; height: 38px; justify-self: center; margin: 8px 0; border: 0; border-radius: 0; background: #203555; color: #fff; font-size: 16px; transition: background-color .15s ease; }
+      .nav-btn:hover:not(:disabled) { background: #354b6d; }
       .nav-btn:disabled { background: #e7ecef; color: #c5cdd2; }
       #prevBtn { grid-row: 3; grid-column: 1; }
       #nextBtn { grid-row: 3; grid-column: 2; }
