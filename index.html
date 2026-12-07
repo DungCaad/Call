@@ -76,8 +76,7 @@
     .name { margin: .5dvh 0; color: #1a73e8; font-size: 20px; font-weight: 800; }
     .record-position { color: var(--text-muted); font-size: .7em; font-weight: 600; white-space: nowrap; }
     .phone { margin-bottom: 1dvh; color: #1a73e8; font-size: 17px; font-weight: 600; }
-    .missing-contents { margin: 0 0 6px; color: var(--heading); font-size: 13px; }
-    .note-box { margin-bottom: 1dvh; padding: 8px 10px; border-radius: 8px; background: #fce8e6; color: #c5221f; font-size: 14px; font-weight: 600; }
+    .reminder-summary { margin: 0 0 6px; color: var(--heading); font-size: 13px; }
     .extra-note { margin-bottom: 1dvh; padding: 5px 8px; border-radius: 6px; background: #fff8e1; color: #555; font-size: 13px; }
     .edit-note-group { margin-bottom: 1dvh; text-align: left; }
     .edit-note-label { display: flex; justify-content: space-between; margin-bottom: 3px; color: #555; font-size: 12px; font-weight: 600; }
@@ -139,9 +138,9 @@
       .card { grid-row: 2; grid-column: 1 / -1; display: flex; width: 100%; min-height: 0; height: auto; overflow: hidden; padding: 14px 12px; border: 1px solid var(--border-soft); border-radius: 18px; background: #fff; text-align: left; }
       .student-content { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; overflow: hidden; }
       .student-info { flex: 0 0 auto; overflow: hidden; text-align: left; }
-      .student-info .msv, .student-info .student-meta, .student-info .note-box, .student-info .extra-note { display: none; }
+      .student-info .msv, .student-info .student-meta, .student-info .extra-note { display: none; }
       .student-info .name, .student-info .phone { margin: 0 0 2px; color: var(--text-main); font-size: 14px; font-weight: 400; text-align: left; }
-      .student-info .missing-contents { margin: 0 0 4px; color: var(--text-main); font-size: 13px; }
+      .student-info .reminder-summary { margin: 0 0 4px; color: var(--text-main); font-size: 13px; }
       .student-info .name::before { content: "Họ và tên: "; }
       .student-info .phone::before { content: "Số điện thoại: "; }
       .edit-note-group { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; margin: 6px 0 0; }
@@ -186,7 +185,6 @@
       .student-meta dd { font-size: 12px; }
       .name { font-size: 22px; }
       .phone { margin-bottom: 7px; font-size: 17px; }
-      .note-box { margin-bottom: 7px; padding: 6px 8px; }
       .edit-note-group { margin-bottom: 8px; }
       .note-input { height: 90px; }
       .actions { justify-content: center; gap: 8px; }
@@ -222,7 +220,6 @@
     .page-tab[aria-current="page"] { color: var(--heading); border-bottom-color: var(--heading); }
     .home-action.secondary, .filter-btn, .btn-check, .user-table button { border-color: var(--border-soft); }
     .student-meta div, .user-table th { background: #f4f6f7; }
-    .note-box { background: #edf1f3; color: var(--heading); }
     .extra-note { background: #f4f6f7; color: var(--text-muted); }
     .error, .status.error { color: #a53d3d; }
     @media (max-width: 560px) { .call-page .nav-btn:not(:disabled) { color: #fff; } }
@@ -296,6 +293,6 @@
       <div class="access-copy-status" id="accessCopyStatus" role="status" aria-live="polite"></div>
     </div>
   </section>
-  <script src="app.js?v=smooth-swipe-20261207" defer></script>
+  <script src="app.js?v=reminder-summary-20261207" defer></script>
 </body>
 </html>
