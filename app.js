@@ -297,7 +297,11 @@ function renderCurrent(animationDirection = 0) {
   }
   const student = filteredStudents[currentIndex];
   const isCalled = Boolean(localCalled[student.student_id]);
-  const missingItems = String(student.reminder ?? '').split(/[;,]/).map(item => item.trim()).filter(item => item && !/^không có$/i.test(item));
+  const missingItems = [
+    ['CCAV', student.ccav],
+    ['CCTH', student.ccth]
+  ].filter(([, status]) => String(status ?? '').trim().toLocaleLowerCase('vi') === 'chưa đạt')
+    .map(([course]) => course);
   const missingContent = missingItems.length
     ? `Thiếu: (${missingItems.map(escapeHtml).join(',')})`
     : 'Thiếu: (Không có)';
