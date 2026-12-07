@@ -113,7 +113,7 @@
       .home-stat span { font-size: 11px; }
       .home-actions { gap: 6px; margin-top: 8px; }
       .home-action { padding: 8px 10px; font-size: 13px; }
-      .call-page { display: grid; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 0; height: calc(100dvh - 116px); max-height: none; overflow: hidden; margin-bottom: 8px; padding: 0; border: 0; background: transparent; box-shadow: none; row-gap: 10px; }
+      .call-page { display: grid; flex: 1 1 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: calc(100dvh - 116px); max-height: none; overflow: hidden; margin-bottom: 8px; padding: 0; border: 0; background: transparent; box-shadow: none; row-gap: 10px; }
       .header { grid-column: 1 / -1; width: 100%; padding: 10px; border: 1px solid var(--border-soft); border-radius: 18px; background: #fff; text-align: left; }
       .header h2 { display: none; }
       .search-tools { gap: 8px; }
@@ -123,12 +123,7 @@
       .filter-btn { min-height: 32px; padding: 5px 10px; font-size: 12px; }
       .counter { display: none; }
       .viewer { display: contents; }
-      .call-page::after { content: ""; z-index: 0; grid-row: 3; grid-column: 1 / -1; margin: 0 5px; border-radius: 18px; background: #fff; }
-      .nav-btn { z-index: 1; width: 68%; height: 38px; justify-self: center; margin: 8px 0; border: 0; border-radius: 0; background: #203555; color: #fff; font-size: 16px; transition: background-color .15s ease; }
-      .nav-btn:hover:not(:disabled) { background: #354b6d; }
-      .nav-btn:disabled { background: #e7ecef; color: #c5cdd2; }
-      #prevBtn { grid-row: 3; grid-column: 1; }
-      #nextBtn { grid-row: 3; grid-column: 2; }
+      .nav-btn { display: none; }
       .card { grid-row: 2; grid-column: 1 / -1; display: flex; width: 100%; min-height: 0; height: auto; overflow: hidden; padding: 14px 12px; border: 1px solid var(--border-soft); border-radius: 18px; background: #fff; text-align: left; }
       .student-content { display: flex; flex: 1 1 auto; min-height: 0; flex-direction: column; overflow: hidden; }
       .student-info { flex: 0 0 auto; overflow: hidden; text-align: left; }
@@ -142,7 +137,7 @@
       .actions { display: flex; flex: 0 0 auto; flex-direction: column; gap: 0; margin-top: 10px; }
       .btn-call { padding: 10px; border-radius: 0; font-size: 14px; text-transform: uppercase; }
       .btn-check { display: none; }
-      .status { grid-row: 4; grid-column: 1 / -1; padding: 3px; font-size: 11px; }
+      .status { grid-row: 3; grid-column: 1 / -1; padding: 3px; font-size: 11px; }
       .user-admin > .home-action { padding: 6px 8px; }
       #adminError:empty { display: none; }
       .user-table-wrap { max-height: 22dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; margin-top: 4px; }

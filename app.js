@@ -419,6 +419,26 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
 document.getElementById('search').addEventListener('input', applyFilters);
 document.getElementById('prevBtn').addEventListener('click', () => move(-1));
 document.getElementById('nextBtn').addEventListener('click', () => move(1));
+let swipeStart = null;
+const callPage = document.getElementById('callPage');
+callPage.addEventListener('touchstart', event => {
+  if (!window.matchMedia('(max-width: 560px)').matches || event.touches.length !== 1) return;
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target?.closest('.card') || target.closest('.note-input, a, button, input, textarea, select')) return;
+  swipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+}, { passive: true });
+callPage.addEventListener('touchend', event => {
+  if (!swipeStart) return;
+  const start = swipeStart;
+  swipeStart = null;
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target?.closest('.card') || target.closest('.note-input, a, button, input, textarea, select') || !event.changedTouches.length) return;
+  const deltaX = event.changedTouches[0].clientX - start.x;
+  const deltaY = event.changedTouches[0].clientY - start.y;
+  if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+  move(deltaX < 0 ? 1 : -1);
+}, { passive: true });
+callPage.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
 restoreRememberedSession();
 document.addEventListener('keydown', event => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
