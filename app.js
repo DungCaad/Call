@@ -283,7 +283,7 @@ function applyFilters() {
   renderCurrent();
 }
 
-function renderCurrent() {
+function renderCurrent(animationDirection = 0) {
   const card = document.getElementById('card');
   const previous = document.getElementById('prevBtn');
   const next = document.getElementById('nextBtn');
@@ -309,7 +309,11 @@ function renderCurrent() {
     ['Kiểm tra dữ liệu', student.data_check]
   ].filter(([, value]) => String(value ?? '').trim());
   document.getElementById('counter').textContent = `Sinh viên ${currentIndex + 1} / ${filteredStudents.length}`;
-  card.className = isCalled ? 'card called' : 'card';
+  card.className = `card${isCalled ? ' called' : ''}`;
+  if (animationDirection) {
+    void card.offsetWidth;
+    card.classList.add(animationDirection > 0 ? 'swipe-in-from-right' : 'swipe-in-from-left');
+  }
   card.innerHTML = `
     <div class="student-content">
       <div class="student-info">
@@ -364,11 +368,11 @@ function renderCurrent() {
   });
 }
 
-function move(offset) {
+function move(offset, animate = false) {
   const nextIndex = currentIndex + offset;
   if (nextIndex >= 0 && nextIndex < filteredStudents.length) {
     currentIndex = nextIndex;
-    renderCurrent();
+    renderCurrent(animate ? offset : 0);
   }
 }
 
@@ -447,7 +451,7 @@ callPage.addEventListener('touchend', event => {
   const deltaX = event.changedTouches[0].clientX - start.x;
   const deltaY = event.changedTouches[0].clientY - start.y;
   if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-  move(deltaX < 0 ? 1 : -1);
+  move(deltaX < 0 ? 1 : -1, true);
 }, { passive: true });
 callPage.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
 restoreRememberedSession();

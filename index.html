@@ -62,6 +62,11 @@
     .nav-btn:disabled { border-color: #eee; background: #fafafa; color: #ccc; cursor: not-allowed; }
     .card { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; padding: 2dvh 2vw; border: 1px solid #e2e6eb; border-radius: 12px; background: #fff; box-shadow: none; text-align: center; }
     .card.called { border-color: #1a73e8; background: #f6f9ff; }
+    .card.swipe-in-from-right { animation: swipe-in-from-right .24s ease-out both; }
+    .card.swipe-in-from-left { animation: swipe-in-from-left .24s ease-out both; }
+    @keyframes swipe-in-from-right { from { transform: translateX(28px); opacity: .55; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes swipe-in-from-left { from { transform: translateX(-28px); opacity: .55; } to { transform: translateX(0); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .card.swipe-in-from-right, .card.swipe-in-from-left { animation: none; } }
     .student-content { min-height: 0; overflow: auto; }
     .student-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin: 0 0 1dvh; text-align: left; }
     .student-meta div { min-width: 0; padding: 4px 6px; border-radius: 6px; background: #f6f8fa; }
