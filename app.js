@@ -439,7 +439,7 @@ const callPage = document.getElementById('callPage');
 callPage.addEventListener('touchstart', event => {
   if (!window.matchMedia('(max-width: 560px)').matches || event.touches.length !== 1) return;
   const target = event.target instanceof Element ? event.target : null;
-  if (!target?.closest('.card') || target.closest('.note-input, a, button, input, textarea, select')) return;
+  if (!target?.closest('.card') || target.closest('a, button, input, select')) return;
   swipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
 }, { passive: true });
 callPage.addEventListener('touchend', event => {
@@ -447,7 +447,7 @@ callPage.addEventListener('touchend', event => {
   const start = swipeStart;
   swipeStart = null;
   const target = event.target instanceof Element ? event.target : null;
-  if (!target?.closest('.card') || target.closest('.note-input, a, button, input, textarea, select') || !event.changedTouches.length) return;
+  if (!target?.closest('.card') || target.closest('a, button, input, select') || !event.changedTouches.length) return;
   const deltaX = event.changedTouches[0].clientX - start.x;
   const deltaY = event.changedTouches[0].clientY - start.y;
   if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
