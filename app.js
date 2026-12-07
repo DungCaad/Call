@@ -297,6 +297,10 @@ function renderCurrent(animationDirection = 0) {
   }
   const student = filteredStudents[currentIndex];
   const isCalled = Boolean(localCalled[student.student_id]);
+  const missingItems = String(student.reminder ?? '').split(/[;,]/).map(item => item.trim()).filter(item => item && !/^không có$/i.test(item));
+  const missingContent = missingItems.length
+    ? `Thiếu: (${missingItems.map(escapeHtml).join(',')})`
+    : 'Thiếu: (Không có)';
   const details = [
     ['Link gọi', student.call_link],
     ['Cơ sở', student.campus],
@@ -320,6 +324,7 @@ function renderCurrent(animationDirection = 0) {
         <div class="msv">MSV: ${escapeHtml(student.student_id)}</div>
         <div class="name">${escapeHtml(student.full_name)} <span class="record-position">(${currentIndex + 1}/${filteredStudents.length})</span></div>
         <div class="phone">📞 ${escapeHtml(student.phone)}</div>
+        <div class="missing-contents">${missingContent}</div>
         ${details.length ? `<dl class="student-meta">${details.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>` : ''}
         <div class="note-box">Cần nhắc: ${escapeHtml(student.reminder)}</div>
         ${student.source_note ? `<div class="extra-note">Ghi chú: ${escapeHtml(student.source_note)}</div>` : ''}
