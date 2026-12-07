@@ -310,6 +310,7 @@ function renderCurrent(animationDirection = 0) {
   ].filter(([, value]) => String(value ?? '').trim());
   document.getElementById('counter').textContent = `Sinh viên ${currentIndex + 1} / ${filteredStudents.length}`;
   card.className = `card${isCalled ? ' called' : ''}`;
+  card.style.transition = card.style.transform = card.style.opacity = '';
   if (animationDirection) {
     void card.offsetWidth;
     card.classList.add(animationDirection > 0 ? 'swipe-in-from-right' : 'swipe-in-from-left');
@@ -368,12 +369,17 @@ function renderCurrent(animationDirection = 0) {
   });
 }
 
-function move(offset, animate = false) {
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function canMove(offset) {
   const nextIndex = currentIndex + offset;
-  if (nextIndex >= 0 && nextIndex < filteredStudents.length) {
-    currentIndex = nextIndex;
-    renderCurrent(animate ? offset : 0);
-  }
+  return nextIndex >= 0 && nextIndex < filteredStudents.length;
+}
+
+function move(offset, animate = true) {
+  if (!canMove(offset)) return;
+  currentIndex += offset;
+  renderCurrent(animate && !reducedMotionQuery.matches ? offset : 0);
 }
 
 function logout() {
@@ -434,26 +440,85 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
 document.getElementById('search').addEventListener('input', applyFilters);
 document.getElementById('prevBtn').addEventListener('click', () => move(-1));
 document.getElementById('nextBtn').addEventListener('click', () => move(1));
-let swipeStart = null;
+// Swipe on mobile: the card follows the finger, then either flies out
+// (and the next card slides in from the other side) or springs back.
 const callPage = document.getElementById('callPage');
+const swipeCard = document.getElementById('card');
+const SWIPE_SNAP_BACK = 'transform .24s cubic-bezier(.22, .8, .24, 1), opacity .24s ease';
+const SWIPE_FLY_OUT_MS = 170;
+let swipe = null;
+let swipeAnimating = false;
+
+function setCardDrag(x, transition = '', opacity = null) {
+  swipeCard.style.transition = transition;
+  swipeCard.style.transform = x ? `translate3d(${x}px, 0, 0)` : '';
+  const width = swipeCard.offsetWidth || 1;
+  swipeCard.style.opacity = opacity !== null ? String(opacity) : x ? String(Math.max(.55, 1 - Math.abs(x) / (width * 1.4))) : '';
+}
+
 callPage.addEventListener('touchstart', event => {
-  if (!window.matchMedia('(max-width: 560px)').matches || event.touches.length !== 1) return;
+  swipe = null;
+  if (swipeAnimating || !window.matchMedia('(max-width: 560px)').matches || event.touches.length !== 1) return;
   const target = event.target instanceof Element ? event.target : null;
-  if (!target?.closest('.card') || target.closest('a, button, input, select')) return;
-  swipeStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  if (!target?.closest('.card') || target.closest('a, button, input, select') || !filteredStudents.length) return;
+  const touch = event.touches[0];
+  swipe = { x: touch.clientX, y: touch.clientY, dx: 0, axis: '', lastX: touch.clientX, lastTime: event.timeStamp, velocity: 0, hasTarget: false };
 }, { passive: true });
-callPage.addEventListener('touchend', event => {
-  if (!swipeStart) return;
-  const start = swipeStart;
-  swipeStart = null;
-  const target = event.target instanceof Element ? event.target : null;
-  if (!target?.closest('.card') || target.closest('a, button, input, select') || !event.changedTouches.length) return;
-  const deltaX = event.changedTouches[0].clientX - start.x;
-  const deltaY = event.changedTouches[0].clientY - start.y;
-  if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-  move(deltaX < 0 ? 1 : -1, true);
+
+callPage.addEventListener('touchmove', event => {
+  if (!swipe || event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  const deltaX = touch.clientX - swipe.x;
+  const deltaY = touch.clientY - swipe.y;
+  if (!swipe.axis) {
+    if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) return;
+    swipe.axis = Math.abs(deltaX) > Math.abs(deltaY) * 1.15 ? 'x' : 'y';
+    if (swipe.axis === 'y') { swipe = null; return; }
+    // Measure from where the drag was recognised so the card does not jump.
+    swipe.x = touch.clientX - Math.sign(deltaX);
+  }
+  if (event.cancelable) event.preventDefault();
+  const elapsed = event.timeStamp - swipe.lastTime;
+  if (elapsed > 0) swipe.velocity = .7 * ((touch.clientX - swipe.lastX) / elapsed) + .3 * swipe.velocity;
+  swipe.lastX = touch.clientX;
+  swipe.lastTime = event.timeStamp;
+  const rawX = touch.clientX - swipe.x;
+  swipe.hasTarget = canMove(rawX < 0 ? 1 : -1);
+  // Rubber-band resistance at the first/last record.
+  swipe.dx = swipe.hasTarget ? rawX : Math.sign(rawX) * Math.pow(Math.abs(rawX), .7);
+  setCardDrag(swipe.dx);
+}, { passive: false });
+
+function endSwipe() {
+  if (!swipe) return;
+  const current = swipe;
+  swipe = null;
+  if (current.axis !== 'x') return;
+  const width = swipeCard.offsetWidth || 1;
+  const offset = current.dx < 0 ? 1 : -1;
+  const isFlick = Math.abs(current.velocity) > .45 && Math.sign(current.velocity) === Math.sign(current.dx) && Math.abs(current.dx) > 20;
+  if (!current.hasTarget || (Math.abs(current.dx) < width * .28 && !isFlick)) {
+    setCardDrag(0, SWIPE_SNAP_BACK);
+    return;
+  }
+  if (reducedMotionQuery.matches) {
+    move(offset, false);
+    return;
+  }
+  swipeAnimating = true;
+  setCardDrag(-offset * width * 1.05, `transform ${SWIPE_FLY_OUT_MS}ms cubic-bezier(.4, 0, 1, 1), opacity ${SWIPE_FLY_OUT_MS}ms ease-in`, 0);
+  setTimeout(() => {
+    swipeAnimating = false;
+    move(offset);
+  }, SWIPE_FLY_OUT_MS);
+}
+
+swipeCard.addEventListener('animationend', () => swipeCard.classList.remove('swipe-in-from-right', 'swipe-in-from-left'));
+callPage.addEventListener('touchend', endSwipe, { passive: true });
+callPage.addEventListener('touchcancel', () => {
+  if (swipe?.axis === 'x') setCardDrag(0, SWIPE_SNAP_BACK);
+  swipe = null;
 }, { passive: true });
-callPage.addEventListener('touchcancel', () => { swipeStart = null; }, { passive: true });
 restoreRememberedSession();
 document.addEventListener('keydown', event => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;

@@ -28,10 +28,10 @@
     .app-account { width: min(100% - 24px, 780px); margin: 5px auto; color: #1a73e8; }
     .app-brand { flex: 0 0 auto; margin: 0 auto 8px; color: #083b5b; font-size: 22px; font-weight: 700; text-align: center; }
     .link-button { border: 0; background: transparent; color: #1a73e8; font-weight: 700; cursor: pointer; }
-    .app-nav { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100% - 24px, 780px); margin: 0 auto 8px; padding: 5px; border: 1px solid #e2e6eb; border-radius: 12px; background: #fff; }
+    .app-nav { display: flex; align-items: center; justify-content: center; gap: 0; width: min(100% - 24px, 780px); margin: 0 auto 8px; padding: 0; border: 0; border-radius: 0; background: transparent; }
     .app-nav[hidden], .page-panel[hidden] { display: none; }
-    .page-tab { flex: 1; padding: 11px 12px; border: 0; border-radius: 8px; background: transparent; color: #1a73e8; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .page-tab[aria-current="page"] { background: #e8f0fe; color: #1a73e8; }
+    .page-tab { flex: 1; padding: 10px 12px 8px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: #1a73e8; font-size: 16px; font-weight: 700; cursor: pointer; transition: color .2s, border-color .2s; }
+    .page-tab[aria-current="page"] { color: #1a73e8; border-bottom-color: #1a73e8; }
     .page-panel { width: 100%; min-height: 0; }
     .home-page, .user-admin, .call-page { width: min(100% - 24px, 780px); max-height: calc(100dvh - 150px); overflow: auto; margin: 0 auto 12px; padding: 18px; border: 1px solid #e2e6eb; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px #00000012; }
     .call-page { display: flex; flex-direction: column; }
@@ -62,10 +62,10 @@
     .nav-btn:disabled { border-color: #eee; background: #fafafa; color: #ccc; cursor: not-allowed; }
     .card { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: space-between; height: 100%; overflow: hidden; padding: 2dvh 2vw; border: 1px solid #e2e6eb; border-radius: 12px; background: #fff; box-shadow: none; text-align: center; }
     .card.called { border-color: #1a73e8; background: #f6f9ff; }
-    .card.swipe-in-from-right { animation: swipe-in-from-right .24s ease-out both; }
-    .card.swipe-in-from-left { animation: swipe-in-from-left .24s ease-out both; }
-    @keyframes swipe-in-from-right { from { transform: translateX(28px); opacity: .55; } to { transform: translateX(0); opacity: 1; } }
-    @keyframes swipe-in-from-left { from { transform: translateX(-28px); opacity: .55; } to { transform: translateX(0); opacity: 1; } }
+    .card.swipe-in-from-right { animation: swipe-in-from-right .28s cubic-bezier(.22, .8, .24, 1) backwards; }
+    .card.swipe-in-from-left { animation: swipe-in-from-left .28s cubic-bezier(.22, .8, .24, 1) backwards; }
+    @keyframes swipe-in-from-right { from { transform: translate3d(32%, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes swipe-in-from-left { from { transform: translate3d(-32%, 0, 0); opacity: 0; } to { transform: none; opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .card.swipe-in-from-right, .card.swipe-in-from-left { animation: none; } }
     .student-content { min-height: 0; overflow: auto; }
     .student-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin: 0 0 1dvh; text-align: left; }
@@ -212,8 +212,11 @@
     .login-form button, .home-action, .filter-btn.active, .btn-call, .admin-submit { background: var(--accent); }
     .login-form button:hover, .home-action:hover, .filter-btn.active:hover, .btn-call:hover, .admin-submit:hover { background: var(--accent-dark); }
     .link-button, .privacy-link, .app-account, .page-tab, .page-tab[aria-current="page"], .home-stat strong, .filter-btn, .counter, .nav-btn, .msv, .name, .phone, .save-badge, .btn-check, .user-table th, .user-table td, .user-table button { color: var(--heading); }
-    .page-tab[aria-current="page"], .home-stat, .msv, .card.called, .home-action.secondary, .btn-check, .user-table button { background-color: var(--accent-soft); }
-    .app-nav, .home-page, .user-admin, .call-page, .card { border-color: var(--border-soft); }
+    .home-stat, .msv, .card.called, .home-action.secondary, .btn-check, .user-table button { background-color: var(--accent-soft); }
+    .home-page, .user-admin, .call-page, .card { border-color: var(--border-soft); }
+    .page-tab { color: var(--text-muted); }
+    .page-tab:hover { color: var(--heading); }
+    .page-tab[aria-current="page"] { color: var(--heading); border-bottom-color: var(--heading); }
     .home-action.secondary, .filter-btn, .btn-check, .user-table button { border-color: var(--border-soft); }
     .student-meta div, .user-table th { background: #f4f6f7; }
     .note-box { background: #edf1f3; color: var(--heading); }
@@ -292,6 +295,6 @@
       <div class="access-copy-status" id="accessCopyStatus" role="status" aria-live="polite"></div>
     </div>
   </section>
-  <script src="app.js?v=reference-card-layout-20261206" defer></script>
+  <script src="app.js?v=smooth-swipe-20261207" defer></script>
 </body>
 </html>
