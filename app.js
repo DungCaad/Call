@@ -13,6 +13,7 @@ let allStudents = [];
 let filteredStudents = [];
 let localCalled = {};
 let localNotes = {};
+let pendingNotes = [];
 let currentIndex = 0;
 let filterMode = 'all';
 let saveTimer;
@@ -21,6 +22,7 @@ let currentPage = 'home';
 
 const userStorageKey = (type, userId) => `call_${type}_v3_${encodeURIComponent(userId)}`;
 const rememberedSessionKey = 'call_remembered_session_v1';
+const pendingNotesStorageKey = userId => userStorageKey('pending_notes', userId);
 
 function readStorage(key) {
   try { return JSON.parse(localStorage.getItem(key) || '{}'); }
@@ -35,6 +37,99 @@ function writeStorage() {
   } catch {
     setStatus('Trình duyệt không cho lưu trạng thái/ghi chú trên thiết bị này.', true);
   }
+}
+
+function persistPendingNotes() {
+  if (!currentUser) return false;
+  try {
+    localStorage.setItem(pendingNotesStorageKey(currentUser.user_id), JSON.stringify(pendingNotes));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function savePendingNote(student, note) {
+  const entry = {
+    saved_at: new Date().toISOString(),
+    username: currentUser?.username || '',
+    user_id: currentUser?.user_id || '',
+    student_id: student.student_id,
+    full_name: student.full_name,
+    phone: student.phone,
+    note
+  };
+  const existingIndex = pendingNotes.findIndex(item => item.student_id === entry.student_id);
+  if (existingIndex >= 0) pendingNotes[existingIndex] = entry;
+  else pendingNotes.push(entry);
+  const saved = persistPendingNotes();
+  refreshPendingNoteTools();
+  return saved;
+}
+
+function removePendingNote(studentId) {
+  pendingNotes = pendingNotes.filter(item => item.student_id !== studentId);
+  persistPendingNotes();
+  refreshPendingNoteTools();
+}
+
+function refreshPendingNoteTools() {
+  const tools = document.getElementById('pendingNoteTools');
+  if (!tools) return;
+  tools.hidden = pendingNotes.length === 0;
+  const download = document.getElementById('downloadPendingNotes');
+  if (download) download.textContent = `Tải CSV ghi chú tạm (${pendingNotes.length})`;
+}
+
+function csvCell(value) {
+  return `"${String(value ?? '').replace(/"/g, '""')}"`;
+}
+
+function downloadPendingNotesCsv() {
+  if (!pendingNotes.length) return;
+  const columns = [
+    ['saved_at', 'Thời gian lưu tạm'], ['username', 'Tài khoản'], ['user_id', 'Mã tài khoản'],
+    ['student_id', 'Mã SV'], ['full_name', 'Họ và tên'], ['phone', 'Điện thoại'], ['note', 'Ghi chú']
+  ];
+  const rows = [columns.map(([, title]) => csvCell(title)).join(','), ...pendingNotes.map(note =>
+    columns.map(([key]) => csvCell(note[key])).join(',')
+  )];
+  const blob = new Blob([`\uFEFF${rows.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `ghi-chu-chua-dong-bo-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function retryPendingNotes() {
+  const retryButton = document.getElementById('retryPendingNotes');
+  if (!pendingNotes.length || !retryButton) return;
+  retryButton.disabled = true;
+  retryButton.textContent = 'Đang đồng bộ…';
+  let savedCount = 0;
+  for (const item of [...pendingNotes]) {
+    try {
+      await workerRequest('/api/notes', {
+        sessionToken: currentSessionToken,
+        studentId: item.student_id,
+        note: item.note
+      });
+      pendingNotes = pendingNotes.filter(note => note.student_id !== item.student_id);
+      savedCount += 1;
+    } catch (error) {
+      setStatus(`Còn ${pendingNotes.length} ghi chú chưa đồng bộ: ${error.message}. Đã lưu tạm trên thiết bị; dùng nút tải CSV trong thẻ hồ sơ.`, true);
+      break;
+    }
+  }
+  persistPendingNotes();
+  refreshPendingNoteTools();
+  retryButton.disabled = false;
+  retryButton.textContent = 'Thử đồng bộ lại';
+  if (savedCount) setStatus(pendingNotes.length ? `Đã đồng bộ ${savedCount} ghi chú; còn ${pendingNotes.length} ghi chú trong hàng đợi.` : `Đã đồng bộ ${savedCount} ghi chú lên Sheet.`);
 }
 
 function escapeHtml(value) {
@@ -155,6 +250,11 @@ function showDashboard(result) {
   users = Array.isArray(result.users) ? result.users : [];
   localCalled = readStorage(userStorageKey('called', currentUser.user_id));
   localNotes = readStorage(userStorageKey('notes', currentUser.user_id));
+  try {
+    const savedPending = JSON.parse(localStorage.getItem(pendingNotesStorageKey(currentUser.user_id)) || '[]');
+    pendingNotes = Array.isArray(savedPending) ? savedPending : [];
+  } catch { pendingNotes = []; }
+  refreshPendingNoteTools();
   for (const student of allStudents) {
     if (localCalled[student.student_id] === undefined && student.called) localCalled[student.student_id] = true;
   }
@@ -333,28 +433,39 @@ function renderCurrent(animationDirection = 0) {
     <div class="actions">
       <a href="tel:${encodeURIComponent(student.phone)}" class="btn-call" id="callLink">Gọi ngay</a>
       <button class="btn-check" id="toggleCalled" type="button">${isCalled ? '✓ Đã gọi (Bấm để bỏ đánh dấu)' : 'Đánh dấu đã gọi'}</button>
+      <div class="pending-note-tools" id="pendingNoteTools" ${pendingNotes.length ? '' : 'hidden'}>
+        <button class="pending-note-download" id="downloadPendingNotes" type="button">Tải CSV ghi chú tạm (${pendingNotes.length})</button>
+        <button class="pending-note-retry" id="retryPendingNotes" type="button">Thử đồng bộ lại</button>
+        <span>Ghi chú chưa đồng bộ được lưu tạm trên thiết bị này.</span>
+      </div>
     </div>`;
   previous.disabled = currentIndex === 0;
   next.disabled = currentIndex === filteredStudents.length - 1;
   document.getElementById('callNote').addEventListener('input', event => {
     localNotes[student.student_id] = event.target.value;
+    writeStorage();
     const badge = document.getElementById('saveBadge');
     if (badge) badge.textContent = 'Đang lưu…';
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
-      writeStorage();
+      const note = event.target.value;
       try {
         const requestNote = () => workerRequest('/api/notes', {
           sessionToken: currentSessionToken,
           studentId: student.student_id,
-          note: event.target.value
+          note
         });
         noteSaveQueue = noteSaveQueue.catch(() => {}).then(requestNote);
         await noteSaveQueue;
+        removePendingNote(student.student_id);
         if (badge) badge.textContent = '✓ Đã lưu lên Sheet';
+        setStatus('');
       } catch (error) {
-        if (badge) badge.textContent = 'Lỗi đồng bộ Sheet';
-        setStatus(`Ghi chú chưa lưu lên Sheet: ${error.message}`, true);
+        const savedLocally = savePendingNote(student, note);
+        if (badge) badge.textContent = savedLocally ? 'Đã lưu tạm trên thiết bị' : 'Không lưu được bản tạm';
+        setStatus(savedLocally
+          ? `Ghi chú chưa lên Sheet (${error.message}); đã lưu tạm trên thiết bị. Tải CSV ở phía trên để giữ bản sao.`
+          : `Không tải lên Sheet và không lưu được hàng đợi tạm trên thiết bị (${error.message}). Hãy sao chép ghi chú khỏi ô để tránh mất dữ liệu.`, true);
       }
     }, 250);
   });
@@ -420,6 +531,11 @@ document.getElementById('filterToggle').addEventListener('click', () => {
   filterBar.hidden = !filterBar.hidden;
   toggle.setAttribute('aria-expanded', String(!filterBar.hidden));
   toggle.setAttribute('aria-label', filterBar.hidden ? 'Hiện bộ lọc' : 'Ẩn bộ lọc');
+});
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  if (event.target.closest('#downloadPendingNotes')) downloadPendingNotesCsv();
+  if (event.target.closest('#retryPendingNotes')) retryPendingNotes();
 });
 document.getElementById('swipeGuide').addEventListener('click', event => {
   event.stopPropagation();
